@@ -2,7 +2,7 @@
 
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
-import type { StepId } from "@/lib/onboarding/steps"
+import { STEPS, type StepId } from "@/lib/onboarding/steps"
 import type { EligibilityAnswers } from "@/types"
 import type { Profile, SectionKey } from "@/types/profile"
 import { browserStorage, usePersistHydrated } from "./hydration"
@@ -44,6 +44,8 @@ type OnboardingState = Profile & {
   seedFromJoin: (answers: EligibilityAnswers) => void
   complete: (step: StepId) => void
   submit: () => void
+  /** Preview only: load a complete profile, submitted `hoursAgo` hours ago */
+  loadSample: (profile: Profile, hoursAgo: number) => void
   reset: () => void
 }
 
@@ -116,6 +118,17 @@ export const useOnboardingStore = create<OnboardingState>()(
           completed: s.completed.includes(step) ? s.completed : [...s.completed, step],
         })),
       submit: () => set({ submittedAt: new Date().toISOString() }),
+      loadSample: (profile, hoursAgo) =>
+        set({
+          ...profile,
+          completed: STEPS.map((s) => s.id),
+          cvSkipped: false,
+          seeded: true,
+          lastSavedAt: Date.now(),
+          submittedAt: new Date(Date.now() - hoursAgo * 3_600_000).toISOString(),
+          preferencesUpdatedAt: new Date(Date.now() - hoursAgo * 3_600_000).toISOString(),
+          searchable: true,
+        }),
       reset: () =>
         set({
           ...emptyProfile,

@@ -10,7 +10,7 @@ const sizes = {
 
 /**
  * A pay range in lakhs, set in the display serif with tabular figures.
- * `hidden` shows the private state used before an intro is accepted.
+ * `hidden` shows the private state used before a recruiter unlocks the profile.
  */
 export function PayRange({
   min,
@@ -35,7 +35,7 @@ export function PayRange({
     return (
       <p className={cn("inline-flex items-center gap-2 text-sm text-ink-muted", className)}>
         <LockIcon aria-hidden className="size-3.5" />
-        Pay shared after you accept an intro
+        Shown after unlock
       </p>
     )
   }

@@ -35,12 +35,12 @@ export function PayStep() {
   return (
     <>
       <StepIntro step="pay" title="What do you earn today?">
-        <p>So we only show you roles that are a real step up.</p>
+        <p>So the recruiters who find you can offer a real step up.</p>
       </StepIntro>
 
       <p className="-mt-4 mb-10 flex items-start gap-2.5 rounded-input bg-bone/60 px-4 py-3 text-sm leading-relaxed text-ink-soft">
         <LockIcon className="mt-0.5 size-4 shrink-0" />
-        Never shown to a company unless you accept their introduction.
+        Never shown to recruiters, even after they unlock you. It helps us check your expectations.
       </p>
 
       <div className="grid gap-10">

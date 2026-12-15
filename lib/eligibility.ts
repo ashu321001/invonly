@@ -60,7 +60,7 @@ export function checkEligibility(a: EligibilityAnswers): NotYetReason[] {
     reasons.push({
       key: "experience",
       title: "We start at two years’ experience",
-      body: "Members are 2 to 8 years into their careers, because that’s who our partner companies are hiring for.",
+      body: "Members are 2 to 8 years into their careers, because that’s who the recruiters searching our pool are hiring.",
     })
   }
   if (a.experience === "8-plus") {
@@ -81,7 +81,7 @@ export function checkEligibility(a: EligibilityAnswers): NotYetReason[] {
     reasons.push({
       key: "city",
       title: "Bengaluru and Gurgaon first",
-      body: "Every role today is based in one of these two cities. More cities will follow as we grow.",
+      body: "The recruiters searching our pool hire in these two cities today. More cities will follow as we grow.",
     })
   }
   return reasons

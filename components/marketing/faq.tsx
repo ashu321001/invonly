@@ -3,23 +3,31 @@ import { PlusIcon } from "lucide-react"
 const faqs = [
   {
     q: "Is it really free?",
-    a: "Yes. Members never pay anything, for anything. Companies pay us when they hire, so we only succeed when you find a role you actually want.",
+    a: "Yes. Members never pay, for anything. Recruiters pay a subscription to search the pool and use credits to unlock profiles, so the pool stays small and worth their time.",
   },
   {
-    q: "Who can see my profile?",
-    a: "Our team, and partner companies, who see an anonymous summary: your level, skills and what you’re looking for. Your name, current employer and pay stay hidden until you accept an introduction.",
+    q: "What do recruiters see before they unlock me?",
+    a: "An anonymous card: your role, years of experience, skills, notice period, cities and badges such as a verified work email. Your expected pay band only if you choose to show it. Never your name, employer, college or CV.",
   },
   {
-    q: "Can my current employer find out?",
-    a: "You can block any company, including your own and its group companies. Blocked companies never see you, not even anonymously.",
+    q: "What happens when a company unlocks me?",
+    a: "A verified recruiter sees your full profile, CV and contact details, and will usually get in touch. The company and date appear in your account straight away, and you can block or report them.",
   },
   {
-    q: "Why do you need my pay details?",
-    a: "So we only show you roles that are a real step up. Your pay is never shown to a company until you say yes to an intro, and you can choose to share only your expected range.",
+    q: "Can my current employer find me?",
+    a: "Not if you block them. Blocked companies, and their group companies, never see you in search, not even anonymously.",
+  },
+  {
+    q: "Who can search the pool?",
+    a: "Only recruiters whose company we’ve verified. You only appear in searches that match your roles, cities, pay and notice period, never in bulk lists.",
+  },
+  {
+    q: "How do you keep the pool fresh?",
+    a: "We check in every 30 days to confirm you’re still looking. If you’re not, one tap hides you from search until you’re ready again.",
   },
   {
     q: "What happens after I apply?",
-    a: "A person on our team reviews every application, usually within 72 hours. You’ll hear back either way, with a reason.",
+    a: "We verify your work or college email, and a person on our team reviews your profile, usually within 72 hours. You’ll hear back either way, with a reason.",
   },
 ]
 

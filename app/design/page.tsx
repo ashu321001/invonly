@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { ArrowRightIcon, BookmarkIcon } from "lucide-react"
+import { ArrowRightIcon, BanIcon, FlagIcon } from "lucide-react"
+import { AnonymousCard } from "@/components/brand/anonymous-card"
+import { sampleCards } from "@/data/sample-candidates"
 import { ChoiceDemo, FormDemo, MembershipCardDemo, MotionDemo, OverlayDemo } from "./_components/demos"
 
 export const metadata: Metadata = {
@@ -107,28 +109,29 @@ export default function DesignPage() {
           </div>
           <div>
             <p className="mb-2 text-xs text-ink-muted">H1 · 32–44px</p>
-            <p className="font-display text-h1">Roles worth leaving for.</p>
+            <p className="font-display text-h1">Found by the right recruiters.</p>
           </div>
           <div>
             <p className="mb-2 text-xs text-ink-muted">H2 · 24–30px</p>
-            <p className="font-display text-h2">This week’s drop, chosen for you</p>
+            <p className="font-display text-h2">Who unlocked you this month</p>
           </div>
           <div>
             <p className="mb-2 text-xs text-ink-muted">H3 · 20px</p>
-            <p className="font-display text-h3">Senior Product Manager, Payments</p>
+            <p className="font-display text-h3">Senior Product Manager · 6 years</p>
           </div>
           <div>
             <p className="mb-2 text-xs text-ink-muted">Lede · 17–20px</p>
             <p className="max-w-prose text-lede text-ink-soft">
-              A private network for India’s best product and engineering people. We never charge you
+              A private, verified pool of India’s best product and engineering people. You never pay
               for a job.
             </p>
           </div>
           <div>
             <p className="mb-2 text-xs text-ink-muted">Body · 16px</p>
             <p className="max-w-prose leading-relaxed text-ink-soft">
-              Companies see an anonymous summary first: your level, skills and what you’re looking
-              for. Your name, employer and pay stay private until you accept an introduction.
+              Recruiters see an anonymous card first: your title, skills, notice and cities. Your
+              name and employer are shared only when a verified recruiter unlocks you, and you see
+              every one who does.
             </p>
           </div>
           <div>
@@ -161,10 +164,10 @@ export default function DesignPage() {
         <div className="grid gap-8">
           <div className="flex flex-wrap items-center gap-3">
             <Button>Continue</Button>
-            <Button variant="accent">Accept intro</Button>
-            <Button variant="outline">Save for later</Button>
+            <Button variant="accent">Submit for review</Button>
+            <Button variant="outline">Update preferences</Button>
             <Button variant="secondary">Skip for now</Button>
-            <Button variant="ghost">Not for me</Button>
+            <Button variant="ghost">Block company</Button>
             <Button variant="link">Read how privacy works</Button>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -172,10 +175,10 @@ export default function DesignPage() {
               Request an invite <ArrowRightIcon />
             </Button>
             <Button size="sm" variant="outline">
-              <BookmarkIcon /> Save
+              <FlagIcon /> Report
             </Button>
-            <Button size="icon" variant="outline" aria-label="Save role">
-              <BookmarkIcon />
+            <Button size="icon" variant="outline" aria-label="Block company">
+              <BanIcon />
             </Button>
             <Button disabled>Disabled</Button>
           </div>
@@ -203,12 +206,12 @@ export default function DesignPage() {
       <Section id="status" eyebrow="08 · Status" title="Badges" note="Status always carries a word. Colour is a hint, never the message.">
         <div className="flex flex-wrap gap-2">
           <Badge>Member</Badge>
-          <Badge variant="outline">Series C · Fintech</Badge>
-          <Badge variant="secondary">Hybrid · Bengaluru</Badge>
-          <Badge variant="accent">New this week</Badge>
-          <Badge variant="positive">Intro accepted</Badge>
+          <Badge variant="outline">Fintech · Late stage</Badge>
+          <Badge variant="secondary">Verified recruiter</Badge>
+          <Badge variant="accent">Unlocked you</Badge>
+          <Badge variant="positive">Preferences fresh</Badge>
           <Badge variant="caution">In review · 48h left</Badge>
-          <Badge variant="destructive">Closed</Badge>
+          <Badge variant="destructive">Blocked</Badge>
         </div>
       </Section>
 
@@ -216,34 +219,17 @@ export default function DesignPage() {
 
       <Section id="surfaces" eyebrow="09 · Surfaces" title="Cards and tabs" note="Hairlines instead of shadows. Shadows are only for things that float.">
         <div className="grid gap-8">
-          <article className="rounded-card border border-line bg-paper p-6">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <Eyebrow>Fintech · Series C · Bengaluru</Eyebrow>
-                <h3 className="mt-3 font-display text-h3">Senior Product Manager, Payments</h3>
-              </div>
-              <Badge variant="accent">New</Badge>
-            </div>
-            <PayRange min={48} max={62} extras={["ESOPs"]} className="mt-4" />
-            <p className="mt-4 text-[0.9375rem] leading-relaxed text-ink-soft">
-              You’ve shipped UPI flows at scale, and this team is rebuilding checkout from scratch.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-2">
-              <Button size="sm">Interested</Button>
-              <Button size="sm" variant="outline">Save</Button>
-              <Button size="sm" variant="ghost">Not for me</Button>
-            </div>
-          </article>
+          <AnonymousCard card={sampleCards[0]} />
 
           <Tabs defaultValue="active">
             <TabsList>
-              <TabsTrigger value="active">Active</TabsTrigger>
-              <TabsTrigger value="saved">Saved</TabsTrigger>
-              <TabsTrigger value="closed">Closed</TabsTrigger>
+              <TabsTrigger value="active">Unlocks</TabsTrigger>
+              <TabsTrigger value="saved">Views</TabsTrigger>
+              <TabsTrigger value="closed">Blocked</TabsTrigger>
             </TabsList>
-            <TabsContent value="active" className="pt-4 text-ink-soft">3 introductions in progress.</TabsContent>
-            <TabsContent value="saved" className="pt-4 text-ink-soft">2 roles saved.</TabsContent>
-            <TabsContent value="closed" className="pt-4 text-ink-soft">Nothing closed yet.</TabsContent>
+            <TabsContent value="active" className="pt-4 text-ink-soft">4 companies unlocked you this month.</TabsContent>
+            <TabsContent value="saved" className="pt-4 text-ink-soft">16 profile views this month.</TabsContent>
+            <TabsContent value="closed" className="pt-4 text-ink-soft">No companies blocked yet.</TabsContent>
           </Tabs>
 
           <div className="grid gap-3 rounded-card border border-line bg-paper p-6" aria-label="Loading example">

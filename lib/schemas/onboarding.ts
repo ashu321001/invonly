@@ -77,7 +77,7 @@ export const educationSchema = z.object({
 
 export const privacySchema = z.object({
   consentReview: z.literal(true, "Needed so our team can review your profile."),
-  consentShare: z.literal(true, "Needed so companies can request an introduction."),
+  consentShare: z.literal(true, "Needed so verified recruiters can find you."),
 })
 
 /** Flatten zod issues into { "path.to.field": "message" }, first message wins. */

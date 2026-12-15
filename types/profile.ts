@@ -30,11 +30,14 @@ export type CurrentPay = {
 
 export type SearchStatus = "active" | "open" | "exploring"
 
+/** Kinds of company. Shared with recruiter companies for two-way matching. */
+export type CompanyStage = "early" | "growth" | "late" | "listed" | "gcc"
+
 export type Preferences = {
   status?: SearchStatus
   roles: string[]
   cities: string[]
-  stages: string[]
+  stages: CompanyStage[]
 }
 
 export type Expectations = {
@@ -58,8 +61,13 @@ export type Education = {
 }
 
 export type Privacy = {
+  /** Company names. Blocked companies never see the candidate, even anonymously. */
   blocked: string[]
-  hidePay: boolean
+  /**
+   * Show the expected pay band on the anonymous card before unlock.
+   * Recruiters can always filter by budget; exact current pay is never shown.
+   */
+  showPayBand: boolean
   consentReview: boolean
   consentShare: boolean
 }

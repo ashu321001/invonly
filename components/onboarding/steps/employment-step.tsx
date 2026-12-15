@@ -29,7 +29,7 @@ export function EmploymentStep() {
   return (
     <>
       <StepIntro step="employment" title="Where do you work now?">
-        <p>Companies see your level and the kind of company you’re at, never its name, until you accept an intro.</p>
+        <p>Recruiters see your title and the kind of company you’re at, never its name, until they unlock you.</p>
       </StepIntro>
 
       <div className="grid gap-8">

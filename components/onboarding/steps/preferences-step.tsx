@@ -7,7 +7,7 @@ import { useStepForm } from "@/components/onboarding/use-step-form"
 import { allRoleOptions, roleOptions } from "@/data/skills"
 import { preferencesSchema } from "@/lib/schemas/onboarding"
 import { useOnboardingStore } from "@/lib/store/onboarding"
-import type { Preferences, SearchStatus } from "@/types/profile"
+import type { CompanyStage, Preferences, SearchStatus } from "@/types/profile"
 
 const toOptions = (xs: string[]) => xs.map((x) => ({ value: x, label: x }))
 
@@ -34,7 +34,7 @@ export function PreferencesStep() {
   return (
     <>
       <StepIntro step="preferences" title="What are you looking for?">
-        <p>This shapes your weekly drop. You can change it any time.</p>
+        <p>Recruiters only find you in searches that match this. You can change it any time.</p>
       </StepIntro>
 
       <div className="grid gap-10">
@@ -47,7 +47,7 @@ export function PreferencesStep() {
             options={[
               { value: "active", label: "Actively looking", description: "You’d like to move in the next three months." },
               { value: "open", label: "Open to the right role", description: "Happy where you are, but would talk for something special." },
-              { value: "exploring", label: "Just exploring", description: "Curious about the market. We’ll keep drops light." },
+              { value: "exploring", label: "Just exploring", description: "Curious about the market. You’ll only appear for strong matches." },
             ]}
           />
         </FieldGroup>
@@ -82,7 +82,7 @@ export function PreferencesStep() {
             layout="chips"
             aria-label="Kinds of company"
             value={data.stages}
-            onValueChange={(v) => set({ stages: v })}
+            onValueChange={(v) => set({ stages: v as CompanyStage[] })}
             options={stages}
           />
         </FieldGroup>

@@ -2,9 +2,8 @@
 
 import * as React from "react"
 import { useRouter } from "next/navigation"
-import { EyeOffIcon, PlusIcon } from "lucide-react"
-import { Eyebrow } from "@/components/brand/eyebrow"
-import { PayRange } from "@/components/brand/pay-range"
+import { PlusIcon } from "lucide-react"
+import { AnonymousCard } from "@/components/brand/anonymous-card"
 import { Field } from "@/components/onboarding/field"
 import { StepFooter, StepIntro, StepSection } from "@/components/onboarding/step-parts"
 import { TagPicker } from "@/components/onboarding/tag-picker"
@@ -13,16 +12,10 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Switch } from "@/components/ui/switch"
 import { companies, relatedCompanies } from "@/data/companies"
+import { toAnonymousCard } from "@/lib/matching"
 import { privacySchema } from "@/lib/schemas/onboarding"
 import { useOnboardingStore } from "@/lib/store/onboarding"
 import type { Privacy } from "@/types/profile"
-
-const functionLabel = {
-  product: "Product",
-  engineering: "Engineering",
-  "data-ml": "Data and ML",
-  "eng-management": "Engineering management",
-} as const
 
 export function PrivacyStep() {
   const router = useRouter()
@@ -33,6 +26,7 @@ export function PrivacyStep() {
   const set = (patch: Partial<Privacy>) => update("privacy", patch)
   const { errors, onContinue } = useStepForm("privacy", privacySchema, data)
   const [pending, setPending] = React.useState(false)
+  const card = toAnonymousCard({ id: "me", profile })
 
   const employer = profile.employment.company.trim()
   const suggestions = [employer, ...(relatedCompanies[employer] ?? [])].filter(
@@ -89,53 +83,33 @@ export function PrivacyStep() {
           )}
         </StepSection>
 
-        <StepSection title="Your pay">
+        <StepSection title="Your pay band">
           <label className="flex items-start justify-between gap-4">
             <span>
-              <span className="block text-[0.9375rem] font-medium">Hide my pay until I accept an introduction</span>
+              <span className="block text-[0.9375rem] font-medium">Show my expected pay band on my card</span>
               <span className="mt-1 block text-sm leading-relaxed text-ink-muted">
-                {data.hidePay
-                  ? "Companies see only that you’re in range for their role."
-                  : "Companies will see your target pay range on your anonymous profile."}
+                {data.showPayBand
+                  ? "Recruiters see a rounded band, like ₹45–55 L, before they unlock you."
+                  : "Recruiters see the band only after they unlock you. Searches still only include you if their budget meets your minimum."}
+              </span>
+              <span className="mt-1 block text-sm leading-relaxed text-ink-muted">
+                Your current pay is never shown to anyone.
               </span>
             </span>
-            <Switch checked={data.hidePay} onCheckedChange={(hidePay) => set({ hidePay })} className="mt-0.5" />
+            <Switch
+              checked={data.showPayBand}
+              onCheckedChange={(showPayBand) => set({ showPayBand })}
+              className="mt-0.5"
+              aria-label="Show my expected pay band on my card"
+            />
           </label>
         </StepSection>
 
-        <StepSection title="What companies see first">
-          <article className="rounded-card border border-line bg-paper p-6" aria-label="Preview of your anonymous profile">
-            <div className="flex items-center justify-between gap-4">
-              <Eyebrow>Anonymous member</Eyebrow>
-              <span className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
-                <EyeOffIcon className="size-3.5" /> Name hidden
-              </span>
-            </div>
-            <h3 className="mt-3 font-display text-h3">
-              {profile.employment.title || "Your title"}
-              {profile.employment.totalYears ? ` · ${profile.employment.totalYears} years` : ""}
-            </h3>
-            <p className="mt-1 text-ink-soft">
-              {profile.employment.function ? functionLabel[profile.employment.function] : "Your function"} ·{" "}
-              {profile.preferences.cities.join(", ") || "Your cities"}
-            </p>
-            {profile.education.skills.length > 0 && (
-              <p className="mt-3 text-sm text-ink-muted">{profile.education.skills.slice(0, 5).join(" · ")}</p>
-            )}
-            <div className="mt-4 border-t border-line pt-4">
-              {data.hidePay || !profile.expectations.expected ? (
-                <PayRange min={0} max={0} hidden />
-              ) : (
-                <PayRange
-                  min={profile.expectations.minimum ?? profile.expectations.expected}
-                  max={profile.expectations.expected}
-                  size="sm"
-                />
-              )}
-            </div>
-          </article>
+        <StepSection title="What recruiters see first">
+          <AnonymousCard card={card} />
           <p className="-mt-4 text-sm text-ink-muted">
-            Your name, employer, college and CV are shared only after you accept an introduction.
+            Your name, employer, college and CV are shared only when a verified recruiter unlocks your profile.
+            You’ll see who, and when.
           </p>
         </StepSection>
 
@@ -151,7 +125,7 @@ export function PrivacyStep() {
               checked={data.consentShare}
               onChange={(consentShare) => set({ consentShare })}
               error={errors.consentShare}
-              label="Partner companies can see my anonymous summary and request an introduction."
+              label="Verified recruiters can find my anonymous card in search and unlock my full profile with credits. I’ll see every company that does."
             />
           </div>
         </StepSection>

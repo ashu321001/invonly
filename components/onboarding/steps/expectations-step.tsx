@@ -39,7 +39,7 @@ export function ExpectationsStep() {
   return (
     <>
       <StepIntro step="expectations" title="Pay and timing.">
-        <p>Be honest here. It’s private, and it means we won’t waste your time.</p>
+        <p>Be honest here. Recruiters filter by it, so you only meet budgets that work for you.</p>
       </StepIntro>
 
       <div className="grid gap-10">
@@ -50,7 +50,7 @@ export function ExpectationsStep() {
           <Field
             label="The least you’d move for"
             error={errors.minimum}
-            hint={errors.minimum ? undefined : "We won’t show you roles below this."}
+            hint={errors.minimum ? undefined : "Searches with a budget below this never include you."}
           >
             {(p) => <PayInput {...p} value={data.minimum} onValueChange={(minimum) => set({ minimum })} placeholder="e.g. 48" />}
           </Field>

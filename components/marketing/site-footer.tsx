@@ -7,7 +7,7 @@ export function SiteFooter() {
         <div>
           <Wordmark size="sm" />
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-ink-muted">
-            A private network for product and engineering people in India.
+            A private, verified pool of product and engineering people in India.
           </p>
         </div>
         <p className="text-sm text-ink-muted">Bengaluru · Gurgaon · © 2026 InvOnly</p>

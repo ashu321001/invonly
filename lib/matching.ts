@@ -1,0 +1,176 @@
+/**
+ * Two-way preference matching and the anonymous card.
+ *
+ * Pure functions with no dates read from the clock: pass `now` in. The
+ * candidate screens use these today ("How recruiters see you", "searches
+ * you'd appear in"); recruiter search reuses them later.
+ */
+import { describeEmployer } from "@/data/companies"
+import type { AnonymousCard, Badge, CandidateRecord, Verification } from "@/types/candidate"
+import type { Profile } from "@/types/profile"
+import type { Company, RecruiterSearch } from "@/types/recruiter"
+
+/* Freshness ----------------------------------------------------------- */
+
+/** Nudge members to confirm their preferences after this many days. */
+export const PREFERENCES_DUE_DAYS = 30
+/** Leave search results entirely after this many days without a confirmation. */
+export const PREFERENCES_HIDDEN_DAYS = 90
+
+const DAY = 86_400_000
+
+export function daysSince(iso: string, now: Date): number {
+  return Math.max(0, Math.floor((now.getTime() - new Date(iso).getTime()) / DAY))
+}
+
+export type Freshness = { days: number; state: "fresh" | "due" | "stale" }
+
+export function preferenceFreshness(updatedAt: string | null | undefined, now: Date): Freshness {
+  if (!updatedAt) return { days: 0, state: "fresh" }
+  const days = daysSince(updatedAt, now)
+  return {
+    days,
+    state: days >= PREFERENCES_HIDDEN_DAYS ? "stale" : days >= PREFERENCES_DUE_DAYS ? "due" : "fresh",
+  }
+}
+
+/* Pay band ------------------------------------------------------------ */
+
+/** Round expectations out to ₹5 L steps, so the band never reveals an exact figure. */
+export function payBandFrom(e: Profile["expectations"]): { min: number; max: number } | null {
+  const hi = e.expected ?? e.minimum
+  const lo = e.minimum ?? e.expected
+  if (!hi || !lo) return null
+  const min = Math.floor(Math.min(lo, hi) / 5) * 5
+  const max = Math.ceil(Math.max(lo, hi) / 5) * 5
+  return { min, max: max === min ? min + 5 : max }
+}
+
+/* Anonymous card ------------------------------------------------------ */
+
+export const badgeLabels: Record<Badge, string> = {
+  "work-verified": "Work email verified",
+  "college-verified": "College verified",
+  "proof-of-work": "Proof of work",
+  "immediate-joiner": "Immediate joiner",
+  "serving-notice": "Serving notice",
+  "offer-in-hand": "Offer in hand",
+}
+
+export function badgesFor(profile: Profile, verification?: Verification): Badge[] {
+  const out: Badge[] = []
+  if (verification?.kind === "work") out.push("work-verified")
+  if (verification?.kind === "college") out.push("college-verified")
+  if (profile.education.proof.some((p) => p.url.trim())) out.push("proof-of-work")
+  if (profile.pay.servingNotice) out.push("serving-notice")
+  else if (profile.pay.noticeDays === 0) out.push("immediate-joiner")
+  if (profile.expectations.offerInHand === "yes") out.push("offer-in-hand")
+  return out
+}
+
+export function toAnonymousCard(input: {
+  id: string
+  profile: Profile
+  verification?: Verification
+  preferencesUpdatedAt?: string
+}): AnonymousCard {
+  const { profile: p } = input
+  return {
+    candidateId: input.id,
+    headline: p.employment.title.trim() || "Your title",
+    function: p.employment.function,
+    experienceYears: p.employment.totalYears,
+    currentCompany: describeEmployer(p.employment.company),
+    skills: p.education.skills.slice(0, 6),
+    payBand: payBandFrom(p.expectations),
+    payBandVisible: p.privacy.showPayBand,
+    notice: { days: p.pay.noticeDays, serving: p.pay.servingNotice, lastDay: p.pay.lastDay },
+    cities: p.preferences.cities,
+    stages: p.preferences.stages,
+    status: p.preferences.status,
+    badges: badgesFor(p, input.verification),
+    preferencesUpdatedAt: input.preferencesUpdatedAt,
+  }
+}
+
+/* Two-way matching ---------------------------------------------------- */
+
+export type MismatchReason =
+  | "not-searchable"
+  | "stale"
+  | "blocked"
+  | "function"
+  | "role"
+  | "experience"
+  | "city"
+  | "budget"
+  | "notice"
+  | "company-stage"
+
+export const mismatchLabels: Record<MismatchReason, string> = {
+  "not-searchable": "You’re hidden from search",
+  stale: "Your preferences need confirming",
+  blocked: "You’ve blocked this company",
+  function: "Different kind of role",
+  role: "Not one of the roles you picked",
+  experience: "Outside your experience",
+  city: "Not in your cities",
+  budget: "Budget is below your minimum",
+  notice: "Needs a shorter notice period",
+  "company-stage": "Not a kind of company you picked",
+}
+
+const lower = (xs: string[]) => xs.map((x) => x.toLowerCase())
+const overlaps = (a: string[], b: string[]) => {
+  const set = new Set(lower(a))
+  return lower(b).some((x) => set.has(x))
+}
+
+/** Effective notice in days: serving notice counts down to the last day. */
+export function effectiveNoticeDays(pay: Profile["pay"], now: Date): number | undefined {
+  if (pay.servingNotice && pay.lastDay) {
+    return Math.max(0, Math.ceil((new Date(pay.lastDay).getTime() - now.getTime()) / DAY))
+  }
+  return pay.noticeDays
+}
+
+/**
+ * Does this candidate appear in this recruiter's search? Both sides must fit:
+ * the candidate fits the search, and the company fits the candidate's wishes.
+ */
+export function matchCandidate(
+  candidate: Pick<CandidateRecord, "profile" | "searchable" | "preferencesUpdatedAt">,
+  search: RecruiterSearch,
+  company: Company,
+  now: Date,
+  /** Names of companies in the same group as `company` */
+  groupNames: string[] = []
+): { match: boolean; reasons: MismatchReason[] } {
+  const p = candidate.profile
+  const reasons: MismatchReason[] = []
+
+  // Candidate-side gates
+  if (!candidate.searchable) reasons.push("not-searchable")
+  if (preferenceFreshness(candidate.preferencesUpdatedAt, now).state === "stale") reasons.push("stale")
+  if (overlaps(p.privacy.blocked, [company.name, ...groupNames])) reasons.push("blocked")
+  if (p.preferences.stages.length && !p.preferences.stages.includes(company.stage)) reasons.push("company-stage")
+  if (p.expectations.minimum !== undefined && search.budget.max < p.expectations.minimum) reasons.push("budget")
+  if (p.preferences.cities.length && !overlaps(p.preferences.cities, search.cities)) reasons.push("city")
+
+  // Search-side fit
+  if (p.employment.function && search.functions.length && !search.functions.includes(p.employment.function)) {
+    reasons.push("function")
+  } else if (
+    search.roleTitles.length &&
+    p.preferences.roles.length &&
+    !overlaps(p.preferences.roles, search.roleTitles)
+  ) {
+    reasons.push("role")
+  }
+  const years = p.employment.totalYears
+  if (years !== undefined && (years < search.experience.min || years > search.experience.max)) reasons.push("experience")
+  const notice = effectiveNoticeDays(p.pay, now)
+  if (notice !== undefined && notice > search.maxNoticeDays) reasons.push("notice")
+
+  return { match: reasons.length === 0, reasons }
+}

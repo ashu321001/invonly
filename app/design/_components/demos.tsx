@@ -101,13 +101,13 @@ export function FormDemo() {
       </div>
       <div className="grid gap-4">
         <label className="flex items-start gap-3">
-          <Checkbox defaultChecked className="mt-0.5" />
+          <Checkbox className="mt-0.5" />
           <span className="text-[0.9375rem] leading-relaxed text-ink-soft">
-            Keep my pay hidden until I accept an introduction.
+            Show my expected pay band before a recruiter unlocks me.
           </span>
         </label>
         <label className="flex items-center justify-between gap-4">
-          <span className="text-[0.9375rem] text-ink-soft">Weekly drop by email</span>
+          <span className="text-[0.9375rem] text-ink-soft">Email me when a company unlocks me</span>
           <Switch defaultChecked />
         </label>
       </div>
@@ -152,7 +152,7 @@ export function ChoiceDemo() {
             {
               value: "closed",
               label: "Just exploring",
-              description: "Curious about the market. We'll keep drops light.",
+              description: "Curious about the market. You’ll only appear for strong matches.",
             },
           ]}
         />
@@ -196,24 +196,24 @@ export function OverlayDemo() {
 
         <Dialog>
           <DialogTrigger asChild>
-            <Button variant="outline">Open dialog</Button>
+            <Button variant="outline">Block a company</Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
               <DialogTitle className="font-display text-h3 font-normal">
-                Accept this introduction?
+                Block Ledgerline?
               </DialogTitle>
               <DialogDescription>
-                Rhea at a Series C fintech will see your name, current role and pay. You can
-                withdraw at any point before the first call.
+                Ledgerline will no longer find you in search, and can’t open your profile again.
+                You can unblock them any time from your privacy settings.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <DialogClose asChild>
-                <Button variant="ghost">Not now</Button>
+                <Button variant="ghost">Cancel</Button>
               </DialogClose>
               <DialogClose asChild>
-                <Button variant="accent">Accept intro</Button>
+                <Button variant="destructive">Block company</Button>
               </DialogClose>
             </DialogFooter>
           </DialogContent>
@@ -221,13 +221,13 @@ export function OverlayDemo() {
 
         <Sheet>
           <SheetTrigger asChild>
-            <Button variant="outline">Open sheet</Button>
+            <Button variant="outline">Report an unlock</Button>
           </SheetTrigger>
           <SheetContent side="bottom" className="rounded-t-[20px] bg-paper">
             <SheetHeader>
-              <SheetTitle className="font-display text-h3 font-normal">Not for you?</SheetTitle>
+              <SheetTitle className="font-display text-h3 font-normal">Report this unlock</SheetTitle>
               <SheetDescription>
-                Tell us why and next week’s drop will be sharper. This is never shared.
+                Tell us what happened. We review every report, and the recruiter never learns who sent it.
               </SheetDescription>
             </SheetHeader>
             <div className="px-4 pb-8">
@@ -236,10 +236,10 @@ export function OverlayDemo() {
                 layout="chips"
                 aria-label="Reasons"
                 options={[
-                  { value: "pay", label: "Pay too low" },
-                  { value: "stage", label: "Wrong company stage" },
-                  { value: "role", label: "Role too narrow" },
-                  { value: "city", label: "Location" },
+                  { value: "spam", label: "Mass messages" },
+                  { value: "mismatch", label: "Nothing like my preferences" },
+                  { value: "agency", label: "An agency, not the company" },
+                  { value: "other", label: "Something else" },
                 ]}
               />
             </div>
@@ -250,13 +250,13 @@ export function OverlayDemo() {
           <TooltipTrigger asChild>
             <Button variant="ghost">Hover me</Button>
           </TooltipTrigger>
-          <TooltipContent>Companies never see your name until you say yes.</TooltipContent>
+          <TooltipContent>Recruiters never see your name until they unlock you.</TooltipContent>
         </Tooltip>
       </div>
 
       <div className="grid gap-3">
         <div className="flex items-baseline justify-between text-sm">
-          <span className="text-ink-soft">Step 2 of 6 · Current employment</span>
+          <span className="text-ink-soft">Step 2 of 7 · Current job</span>
           <span className="text-ink-muted tabular-nums">{progress}%</span>
         </div>
         <Progress value={progress} />
@@ -278,13 +278,17 @@ export function MotionDemo() {
   return (
     <div className="grid gap-6">
       <Stagger key={key} className="grid gap-3">
-        {["Senior PM, Payments", "Staff Engineer, Platform", "Product Design Lead"].map((r) => (
+        {[
+          ["Ledgerline", "14 Dec"],
+          ["Northstar Cloud", "9 Dec"],
+          ["Quill Labs", "3 Dec"],
+        ].map(([r, when]) => (
           <StaggerItem
             key={r}
             className="flex items-center justify-between rounded-card border border-line bg-paper px-5 py-4"
           >
             <span className="font-display text-lg">{r}</span>
-            <span className="text-sm text-ink-muted">New</span>
+            <span className="text-sm text-ink-muted">Unlocked {when}</span>
           </StaggerItem>
         ))}
       </Stagger>

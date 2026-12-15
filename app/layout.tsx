@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     template: "%s · InvOnly",
   },
   description:
-    "A private network for India's best product and engineering people. Curated roles, real pay ranges, and introductions only when you say yes.",
+    "Verified top talent who actually want your role. A private, verified pool of India's best product and engineering people, searched only by verified recruiters.",
 };
 
 export const viewport: Viewport = {

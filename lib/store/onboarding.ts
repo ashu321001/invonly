@@ -14,8 +14,11 @@ export const emptyProfile: Profile = {
   preferences: { roles: [], cities: [], stages: [] },
   expectations: { reasons: [], note: "" },
   education: { college: "", skills: [], proof: [] },
-  privacy: { blocked: [], hidePay: true, consentReview: false, consentShare: false },
+  privacy: { blocked: [], showPayBand: false, consentReview: false, consentShare: false },
 }
+
+/** Sections whose changes count as "preferences confirmed" for freshness. */
+const FRESHNESS_SECTIONS: SectionKey[] = ["preferences", "expectations"]
 
 type OnboardingState = Profile & {
   completed: StepId[]
@@ -23,6 +26,14 @@ type OnboardingState = Profile & {
   seeded: boolean
   lastSavedAt: number | null
   submittedAt: string | null
+  /** ISO time preferences, pay expectations or cities were last set or confirmed */
+  preferencesUpdatedAt: string | null
+  /** False hides the member from all recruiter search */
+  searchable: boolean
+
+  /** One-tap "still looking": confirms preferences without changing them */
+  confirmPreferences: () => void
+  setSearchable: (searchable: boolean) => void
 
   update: <K extends SectionKey>(key: K, patch: Partial<Profile[K]>) => void
   setCv: (cv: Profile["cv"]) => void
@@ -57,9 +68,20 @@ export const useOnboardingStore = create<OnboardingState>()(
       seeded: false,
       lastSavedAt: null,
       submittedAt: null,
+      preferencesUpdatedAt: null,
+      searchable: true,
 
       update: (key, patch) =>
-        set((s) => ({ [key]: { ...s[key], ...patch }, lastSavedAt: Date.now() }) as Partial<OnboardingState>),
+        set(
+          (s) =>
+            ({
+              [key]: { ...s[key], ...patch },
+              lastSavedAt: Date.now(),
+              ...(FRESHNESS_SECTIONS.includes(key) ? { preferencesUpdatedAt: new Date().toISOString() } : {}),
+            }) as Partial<OnboardingState>
+        ),
+      confirmPreferences: () => set({ preferencesUpdatedAt: new Date().toISOString() }),
+      setSearchable: (searchable) => set({ searchable }),
       setCv: (cv) => set({ cv, cvSkipped: false, lastSavedAt: Date.now() }),
       skipCv: () => set({ cvSkipped: true, lastSavedAt: Date.now() }),
       prefill: (data) =>
@@ -95,11 +117,32 @@ export const useOnboardingStore = create<OnboardingState>()(
         })),
       submit: () => set({ submittedAt: new Date().toISOString() }),
       reset: () =>
-        set({ ...emptyProfile, completed: [], cvSkipped: false, seeded: false, lastSavedAt: null, submittedAt: null }),
+        set({
+          ...emptyProfile,
+          completed: [],
+          cvSkipped: false,
+          seeded: false,
+          lastSavedAt: null,
+          submittedAt: null,
+          preferencesUpdatedAt: null,
+          searchable: true,
+        }),
     }),
     {
       name: "invonly-onboarding",
-      version: 1,
+      version: 2,
+      // v1 -> v2: "hide pay until intro" became "show pay band before unlock"
+      migrate: (persisted, version) => {
+        const s = persisted as Record<string, unknown>
+        if (version < 2) {
+          const privacy = (s.privacy ?? {}) as Record<string, unknown>
+          const { hidePay, ...rest } = privacy
+          s.privacy = { ...rest, showPayBand: hidePay === false }
+          s.preferencesUpdatedAt ??= null
+          s.searchable ??= true
+        }
+        return s as unknown as OnboardingState
+      },
       storage: browserStorage(),
       skipHydration: true,
       // Persist data only, not actions

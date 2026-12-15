@@ -55,7 +55,7 @@ export function CvStep() {
       <StepIntro step="cv" title={firstName ? `Hi ${firstName}. Start with your CV.` : "Start with your CV."}>
         <p>
           We’ll read it and fill in the next few screens for you. You can check and change
-          everything. Your CV is never shared without your yes.
+          everything. Your CV is shared only with verified recruiters who unlock you.
         </p>
       </StepIntro>
 

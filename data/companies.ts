@@ -8,6 +8,35 @@ export const companies = [
   "Zoho", "Zomato",
 ]
 
+/**
+ * How a candidate's current employer is described on their anonymous card:
+ * sector and stage, never the name.
+ */
+const employerDescriptors: Record<string, string> = {
+  Amazon: "Big tech · India centre",
+  Atlassian: "SaaS · India centre",
+  CRED: "Fintech · Late stage",
+  Flipkart: "Commerce · Late stage",
+  Freshworks: "SaaS · Listed",
+  Google: "Big tech · India centre",
+  Groww: "Fintech · Late stage",
+  Meesho: "Commerce · Late stage",
+  Microsoft: "Big tech · India centre",
+  Myntra: "Commerce · Late stage",
+  PhonePe: "Fintech · Late stage",
+  Postman: "Developer tools · Late stage",
+  Razorpay: "Fintech · Late stage",
+  Swiggy: "Consumer · Listed",
+  Zepto: "Quick commerce · Late stage",
+  Zerodha: "Fintech · Profitable",
+  Zomato: "Consumer · Listed",
+}
+
+export function describeEmployer(name: string): string | undefined {
+  const key = Object.keys(employerDescriptors).find((k) => k.toLowerCase() === name.trim().toLowerCase())
+  return key ? employerDescriptors[key] : undefined
+}
+
 /** Companies commonly blocked together with a given employer. */
 export const relatedCompanies: Record<string, string[]> = {
   Zomato: ["Blinkit"],

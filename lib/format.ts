@@ -48,3 +48,14 @@ export const formatMonth = (d: Date | string) => monthFmt.format(new Date(d))
 
 /** 42 -> "0042" */
 export const formatMemberNo = (n: number) => String(n).padStart(4, "0")
+
+/** "today", "yesterday", "5 days ago", then a date. */
+export function formatAgo(d: Date | string, now: Date): string {
+  const days = Math.floor((startOfDay(now) - startOfDay(new Date(d))) / 86_400_000)
+  if (days <= 0) return "today"
+  if (days === 1) return "yesterday"
+  if (days < 30) return `${days} days ago`
+  return formatDate(d)
+}
+
+const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()

@@ -2,40 +2,48 @@ import type { ProfileView, Unlock } from "@/types/recruiter"
 
 /**
  * Sample recruiter activity on the signed-in member's profile ("me").
- * Dates are fixed so the prototype renders the same every time.
+ * Dates are relative to `now`, so a preview always has recent activity.
+ * Every company here appears in searches the sample member matches.
  */
 export const ME = "me"
 
-export const sampleUnlocks: Unlock[] = [
-  { id: "u-4", candidateId: ME, recruiterId: "r-meera", companyId: "c-ledgerline", searchId: "s-ledgerline-backend", at: "2026-12-14T10:42:00+05:30", credits: 1 },
-  { id: "u-3", candidateId: ME, recruiterId: "r-priya", companyId: "c-northstar", searchId: "s-northstar-search", at: "2026-12-09T16:05:00+05:30", credits: 1 },
-  { id: "u-2", candidateId: ME, recruiterId: "r-vikram", companyId: "c-quill", searchId: "s-quill-founding", at: "2026-12-03T11:20:00+05:30", credits: 1 },
-  { id: "u-1", candidateId: ME, recruiterId: "r-rahul", companyId: "c-banyan", at: "2026-11-21T09:15:00+05:30", credits: 1 },
-]
+const DAY = 86_400_000
 
-const view = (n: number, companyId: string, at: string, searchId?: string): ProfileView => ({
-  id: `v-${n}`,
-  candidateId: ME,
-  companyId,
-  at,
-  searchId,
-})
+/** `days` ago, at a fixed time of day (IST), never in the future. */
+function ago(now: Date, days: number, hour: number, minute = 0): string {
+  const d = new Date(now.getTime() - days * DAY)
+  d.setHours(hour, minute, 0, 0)
+  return new Date(Math.min(d.getTime(), now.getTime() - 60_000)).toISOString()
+}
 
-export const sampleViews: ProfileView[] = [
-  view(1, "c-ledgerline", "2026-12-15T12:10:00+05:30", "s-ledgerline-backend"),
-  view(2, "c-northstar", "2026-12-15T09:30:00+05:30", "s-northstar-search"),
-  view(3, "c-kestrel", "2026-12-14T18:02:00+05:30"),
-  view(4, "c-ledgerline", "2026-12-14T10:30:00+05:30", "s-ledgerline-backend"),
-  view(5, "c-quill", "2026-12-12T14:45:00+05:30", "s-quill-founding"),
-  view(6, "c-monsoon", "2026-12-11T11:00:00+05:30"),
-  view(7, "c-northstar", "2026-12-09T15:50:00+05:30", "s-northstar-search"),
-  view(8, "c-tamarind", "2026-12-08T17:25:00+05:30"),
-  view(9, "c-kestrel", "2026-12-06T10:05:00+05:30"),
-  view(10, "c-quill", "2026-12-03T11:02:00+05:30", "s-quill-founding"),
-  view(11, "c-banyan", "2026-12-02T13:40:00+05:30"),
-  view(12, "c-ledgerline", "2026-12-01T16:15:00+05:30"),
-  view(13, "c-banyan", "2026-11-21T09:05:00+05:30"),
-  view(14, "c-northstar", "2026-11-18T12:30:00+05:30"),
-  view(15, "c-kestrel", "2026-11-12T15:10:00+05:30"),
-  view(16, "c-monsoon", "2026-11-04T10:20:00+05:30"),
-]
+export function sampleActivity(now: Date): { unlocks: Unlock[]; views: ProfileView[] } {
+  const unlocks: Unlock[] = [
+    { id: "u-3", candidateId: ME, recruiterId: "r-meera", companyId: "c-ledgerline", searchId: "s-ledgerline-backend", at: ago(now, 2, 10, 42), credits: 1 },
+    { id: "u-2", candidateId: ME, recruiterId: "r-priya", companyId: "c-northstar", searchId: "s-northstar-search", at: ago(now, 7, 16, 5), credits: 1 },
+    { id: "u-1", candidateId: ME, recruiterId: "r-arjun", companyId: "c-kestrel", searchId: "s-kestrel-platform", at: ago(now, 13, 11, 20), credits: 1 },
+  ]
+  const v = (n: number, companyId: string, days: number, hour: number, searchId?: string): ProfileView => ({
+    id: `v-${n}`,
+    candidateId: ME,
+    companyId,
+    at: ago(now, days, hour),
+    searchId,
+  })
+  const views: ProfileView[] = [
+    v(1, "c-ledgerline", 1, 12, "s-ledgerline-backend"),
+    v(2, "c-northstar", 1, 9, "s-northstar-search"),
+    v(3, "c-kestrel", 2, 18, "s-kestrel-platform"),
+    v(4, "c-ledgerline", 2, 10, "s-ledgerline-backend"),
+    v(5, "c-kestrel", 4, 14, "s-kestrel-platform"),
+    v(6, "c-northstar", 6, 11, "s-northstar-search"),
+    v(7, "c-northstar", 7, 15, "s-northstar-search"),
+    v(8, "c-ledgerline", 9, 17, "s-ledgerline-backend"),
+    v(9, "c-kestrel", 12, 10, "s-kestrel-platform"),
+    v(10, "c-kestrel", 13, 11, "s-kestrel-platform"),
+    v(11, "c-ledgerline", 19, 13, "s-ledgerline-backend"),
+    v(12, "c-northstar", 24, 16, "s-northstar-search"),
+    v(13, "c-ledgerline", 34, 9, "s-ledgerline-backend"),
+    v(14, "c-kestrel", 41, 12, "s-kestrel-platform"),
+  ]
+  return { unlocks, views }
+}

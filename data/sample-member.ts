@@ -11,7 +11,7 @@ export const sampleProfile: Profile = {
   cv: { name: "Ananya_Rao_CV.pdf", size: 182_000, uploadedAt: "2026-12-14T09:30:00+05:30" },
   employment: { ...sampleCv.employment },
   pay: { fixed: 42, variable: 6, hasEsops: "yes", esopValue: 8, esopVesting: "4 years, 1-year cliff", noticeDays: 60, servingNotice: false, buyout: "yes" },
-  preferences: { status: "open", roles: ["Staff Engineer", "Tech Lead"], cities: ["Bengaluru"], stages: ["growth", "late"] },
+  preferences: { status: "open", roles: ["Senior Software Engineer", "Staff Engineer", "Tech Lead"], cities: ["Bengaluru"], stages: ["growth", "late", "gcc"] },
   expectations: { expected: 55, minimum: 48, reasons: ["Bigger scope", "A stronger team"], note: "", offerInHand: "no" },
   education: {
     degree: sampleCv.education.degree,

@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { useRouter } from "next/navigation"
+import { toast } from "sonner"
 import type { z } from "zod"
 import { issuesToErrors } from "@/lib/schemas/onboarding"
 import { nextStep, stepHref, type StepId } from "@/lib/onboarding/steps"
@@ -14,6 +15,8 @@ import { useOnboardingStore } from "@/lib/store/onboarding"
 export function useStepForm<S extends z.ZodType>(step: StepId, schema: S, data: unknown) {
   const router = useRouter()
   const complete = useOnboardingStore((s) => s.complete)
+  const returnTo = useOnboardingStore((s) => s.returnTo)
+  const setReturnTo = useOnboardingStore((s) => s.setReturnTo)
   const [attempted, setAttempted] = React.useState(false)
 
   const result = schema.safeParse(data)
@@ -33,6 +36,12 @@ export function useStepForm<S extends z.ZodType>(step: StepId, schema: S, data: 
       return
     }
     complete(step)
+    if (returnTo) {
+      // Editing one section from the member profile: save and go back
+      setReturnTo(null)
+      toast("Saved.")
+      return router.push(returnTo)
+    }
     if (after) return after()
     const next = nextStep(step)
     if (next) router.push(stepHref(next))

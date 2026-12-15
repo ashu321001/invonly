@@ -21,7 +21,7 @@ export function OnboardingFrame({ children }: { children: React.ReactNode }) {
   const ready = useOnboardingHydrated()
   const joinReady = useJoinHydrated()
   const answers = useJoinStore((s) => s.answers)
-  const { completed, lastSavedAt, seedFromJoin } = useOnboardingStore()
+  const { completed, lastSavedAt, seedFromJoin, returnTo, setReturnTo } = useOnboardingStore()
 
   // Bring answers over from the join flow (discipline, cities), once
   React.useEffect(() => {
@@ -57,11 +57,12 @@ export function OnboardingFrame({ children }: { children: React.ReactNode }) {
               variant="outline"
               size="sm"
               onClick={() => {
-                toast("Progress saved. Pick up where you left off any time.")
-                router.push("/")
+                toast(returnTo ? "Saved." : "Progress saved. Pick up where you left off any time.")
+                setReturnTo(null)
+                router.push(returnTo ?? "/")
               }}
             >
-              Save and exit
+              {returnTo ? "Back to profile" : "Save and exit"}
             </Button>
           </div>
         </div>

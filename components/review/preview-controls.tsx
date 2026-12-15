@@ -10,7 +10,9 @@ import { sampleAccount, sampleProfile } from "@/data/sample-member"
 import { decisionHref, type Decision } from "@/lib/review"
 import { useJoinStore } from "@/lib/store/join"
 import { useOnboardingStore } from "@/lib/store/onboarding"
+import { useMemberStore } from "@/lib/store/member"
 import { useReviewStore } from "@/lib/store/review"
+import { cn } from "@/lib/utils"
 
 /** Shown locally and on Vercel preview links; never on production. */
 export const showPreviewControls = process.env.NEXT_PUBLIC_VERCEL_ENV !== "production"
@@ -25,13 +27,15 @@ const outcomes: { decision: Decision; label: string }[] = [
  * Phase 1 has no reviewers, so nobody can make a decision. This pill lets
  * anyone looking at a preview jump to each state.
  */
-export function PreviewControls() {
+export function PreviewControls({ area = "review" }: { area?: "review" | "member" }) {
   const router = useRouter()
   const [open, setOpen] = React.useState(false)
   const submittedAt = useOnboardingStore((s) => s.submittedAt)
   const loadSample = useOnboardingStore((s) => s.loadSample)
   const saveAccount = useJoinStore((s) => s.saveAccount)
   const { verification, verify, decide, reset } = useReviewStore()
+  const searchable = useOnboardingStore((s) => s.searchable)
+  const { demoNoActivity, setDemoNoActivity } = useMemberStore()
 
   if (!showPreviewControls) return null
 
@@ -53,7 +57,10 @@ export function PreviewControls() {
         <Button
           size="sm"
           variant="outline"
-          className="fixed bottom-4 left-4 z-40 bg-paper/95 shadow-float backdrop-blur"
+          className={cn(
+            "fixed left-4 z-40 bg-paper/95 shadow-float backdrop-blur",
+            area === "member" ? "bottom-20 md:bottom-4" : "bottom-4"
+          )}
           aria-label="Preview controls"
         >
           <FlaskConicalIcon /> Preview
@@ -68,7 +75,60 @@ export function PreviewControls() {
         </PopoverHeader>
 
         <div className="mt-4 grid gap-2">
-          <p className="text-xs text-ink-muted">Decision</p>
+          {area === "member" && (
+            <>
+              <p className="text-xs text-ink-muted">Member area</p>
+              <div className="grid gap-2">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => {
+                    useOnboardingStore.setState({
+                      preferencesUpdatedAt: new Date(Date.now() - 35 * 86_400_000 - 3_600_000).toISOString(),
+                      searchable: true,
+                    })
+                    go("/home")
+                  }}
+                >
+                  Preferences 35 days old
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => {
+                    useOnboardingStore.setState({ searchable: !searchable })
+                    setOpen(false)
+                  }}
+                >
+                  {searchable ? "Hide from search" : "Show in search"}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => {
+                    setDemoNoActivity(!demoNoActivity)
+                    setOpen(false)
+                  }}
+                >
+                  {demoNoActivity ? "Show sample activity" : "No activity yet"}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    useMemberStore.getState().reset()
+                    useOnboardingStore.setState({ preferencesUpdatedAt: new Date().toISOString(), searchable: true })
+                    toast("Member preview reset.")
+                    go("/home")
+                  }}
+                >
+                  Reset member preview
+                </Button>
+              </div>
+              <p className="mt-3 text-xs text-ink-muted">Decision</p>
+            </>
+          )}
+          {area === "review" && <p className="text-xs text-ink-muted">Decision</p>}
           <div className="grid grid-cols-3 gap-2">
             {outcomes.map((o) => (
               <Button

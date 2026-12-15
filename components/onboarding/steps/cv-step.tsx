@@ -18,7 +18,7 @@ const READING_STEPS = ["Reading your CV", "Finding your roles and dates", "Picki
 export function CvStep() {
   const router = useRouter()
   const firstName = useJoinStore((s) => s.account?.name.split(" ")[0])
-  const { cv, cvSkipped, employment, education, setCv, skipCv, prefill, complete } = useOnboardingStore()
+  const { cv, cvSkipped, employment, education, setCv, skipCv, prefill, complete, returnTo, setReturnTo } = useOnboardingStore()
   const [reading, setReading] = React.useState<number | null>(null)
   const [error, setError] = React.useState<string>()
 
@@ -40,6 +40,10 @@ export function CvStep() {
       return
     }
     complete("cv")
+    if (returnTo) {
+      setReturnTo(null)
+      return router.push(returnTo)
+    }
     router.push(stepHref("employment"))
   }
 

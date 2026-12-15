@@ -6,6 +6,7 @@ import { ArrowLeftIcon, ArrowRightIcon, Loader2Icon } from "lucide-react"
 import { Eyebrow } from "@/components/brand/eyebrow"
 import { Button } from "@/components/ui/button"
 import { prevStep, stepHref, STEPS, type StepId } from "@/lib/onboarding/steps"
+import { useOnboardingStore } from "@/lib/store/onboarding"
 
 /** Heading block at the top of each onboarding screen. */
 export function StepIntro({
@@ -46,11 +47,26 @@ export function StepFooter({
   extra?: React.ReactNode
 }) {
   const router = useRouter()
+  const returnTo = useOnboardingStore((s) => s.returnTo)
+  const setReturnTo = useOnboardingStore((s) => s.setReturnTo)
   const prev = prevStep(step)
+  // Editing one section from the member profile
+  const label = returnTo ? "Save changes" : continueLabel
+  const tone = returnTo ? "default" : variant
   return (
     <div className="sticky bottom-0 z-20 -mx-5 mt-12 border-t border-line bg-ivory/90 px-5 py-4 backdrop-blur-md md:static md:mx-0 md:border-0 md:bg-transparent md:px-0 md:py-0 md:backdrop-blur-none">
       <div className="flex items-center justify-between gap-3">
-        {prev ? (
+        {returnTo ? (
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setReturnTo(null)
+              router.push(returnTo)
+            }}
+          >
+            Cancel
+          </Button>
+        ) : prev ? (
           <Button variant="ghost" onClick={() => router.push(stepHref(prev))}>
             <ArrowLeftIcon /> Back
           </Button>
@@ -59,9 +75,9 @@ export function StepFooter({
         )}
         <div className="flex items-center gap-2">
           {extra}
-          <Button variant={variant} size="lg" onClick={onContinue} disabled={pending} className="min-w-36">
+          <Button variant={tone} size="lg" onClick={onContinue} disabled={pending} className="min-w-36">
             {pending ? <Loader2Icon className="animate-spin" /> : null}
-            {continueLabel}
+            {label}
             {!pending && <ArrowRightIcon />}
           </Button>
         </div>

@@ -30,6 +30,9 @@ type OnboardingState = Profile & {
   preferencesUpdatedAt: string | null
   /** False hides the member from all recruiter search */
   searchable: boolean
+  /** Set when a member edits one section from their profile; Continue returns here */
+  returnTo: string | null
+  setReturnTo: (href: string | null) => void
 
   /** One-tap "still looking": confirms preferences without changing them */
   confirmPreferences: () => void
@@ -72,6 +75,8 @@ export const useOnboardingStore = create<OnboardingState>()(
       submittedAt: null,
       preferencesUpdatedAt: null,
       searchable: true,
+      returnTo: null,
+      setReturnTo: (returnTo) => set({ returnTo }),
 
       update: (key, patch) =>
         set(

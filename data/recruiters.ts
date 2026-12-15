@@ -55,7 +55,7 @@ export const sampleSearches: RecruiterSearch[] = [
     cities: ["Bengaluru"],
     budget: { min: 70, max: 90 },
     maxNoticeDays: 90,
-    experience: { min: 7, max: 12 },
+    experience: { min: 5, max: 12 },
     skills: ["Kubernetes", "Distributed systems"],
   },
   {

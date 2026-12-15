@@ -1,0 +1,94 @@
+"use client"
+
+import { ChoiceCards } from "@/components/brand/choice-card"
+import { FieldGroup } from "@/components/onboarding/field"
+import { StepFooter, StepIntro } from "@/components/onboarding/step-parts"
+import { useStepForm } from "@/components/onboarding/use-step-form"
+import { allRoleOptions, roleOptions } from "@/data/skills"
+import { preferencesSchema } from "@/lib/schemas/onboarding"
+import { useOnboardingStore } from "@/lib/store/onboarding"
+import type { Preferences, SearchStatus } from "@/types/profile"
+
+const toOptions = (xs: string[]) => xs.map((x) => ({ value: x, label: x }))
+
+const cities = ["Bengaluru", "Gurgaon", "Delhi", "Noida", "Mumbai", "Hyderabad", "Pune", "Remote (India)"]
+
+const stages = [
+  { value: "early", label: "Early stage, Seed to Series A" },
+  { value: "growth", label: "Growth stage, Series B to D" },
+  { value: "late", label: "Late stage or pre-IPO" },
+  { value: "listed", label: "Listed company" },
+  { value: "gcc", label: "Global company’s India centre" },
+]
+
+export function PreferencesStep() {
+  const data = useOnboardingStore((s) => s.preferences)
+  const fn = useOnboardingStore((s) => s.employment.function)
+  const update = useOnboardingStore((s) => s.update)
+  const set = (patch: Partial<Preferences>) => update("preferences", patch)
+  const { errors, onContinue } = useStepForm("preferences", preferencesSchema, data)
+
+  // Roles for their function first, plus anything they already picked
+  const roles = Array.from(new Set([...(fn ? roleOptions[fn] : allRoleOptions), ...data.roles]))
+
+  return (
+    <>
+      <StepIntro step="preferences" title="What are you looking for?">
+        <p>This shapes your weekly drop. You can change it any time.</p>
+      </StepIntro>
+
+      <div className="grid gap-10">
+        <FieldGroup label="Where are you in your search?" error={errors.status}>
+          <ChoiceCards
+            type="single"
+            aria-label="Where are you in your search?"
+            value={data.status}
+            onValueChange={(v) => set({ status: v as SearchStatus })}
+            options={[
+              { value: "active", label: "Actively looking", description: "You’d like to move in the next three months." },
+              { value: "open", label: "Open to the right role", description: "Happy where you are, but would talk for something special." },
+              { value: "exploring", label: "Just exploring", description: "Curious about the market. We’ll keep drops light." },
+            ]}
+          />
+        </FieldGroup>
+
+        <FieldGroup label="Roles you’d consider" hint="Up to 3." error={errors.roles}>
+          <ChoiceCards
+            type="multiple"
+            layout="chips"
+            max={3}
+            aria-label="Roles you’d consider"
+            value={data.roles}
+            onValueChange={(v) => set({ roles: v })}
+            options={toOptions(roles)}
+          />
+        </FieldGroup>
+
+        <FieldGroup label="Cities" hint="Up to 3." error={errors.cities}>
+          <ChoiceCards
+            type="multiple"
+            layout="chips"
+            max={3}
+            aria-label="Cities"
+            value={data.cities}
+            onValueChange={(v) => set({ cities: v })}
+            options={toOptions(cities)}
+          />
+        </FieldGroup>
+
+        <FieldGroup label="Kinds of company" hint="Pick all that appeal." error={errors.stages}>
+          <ChoiceCards
+            type="multiple"
+            layout="chips"
+            aria-label="Kinds of company"
+            value={data.stages}
+            onValueChange={(v) => set({ stages: v })}
+            options={stages}
+          />
+        </FieldGroup>
+      </div>
+
+      <StepFooter step="preferences" onContinue={() => onContinue()} />
+    </>
+  )
+}

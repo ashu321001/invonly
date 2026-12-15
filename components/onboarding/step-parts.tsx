@@ -1,0 +1,81 @@
+"use client"
+
+import * as React from "react"
+import { useRouter } from "next/navigation"
+import { ArrowLeftIcon, ArrowRightIcon, Loader2Icon } from "lucide-react"
+import { Eyebrow } from "@/components/brand/eyebrow"
+import { Button } from "@/components/ui/button"
+import { prevStep, stepHref, STEPS, type StepId } from "@/lib/onboarding/steps"
+
+/** Heading block at the top of each onboarding screen. */
+export function StepIntro({
+  step,
+  title,
+  children,
+}: {
+  step: StepId
+  title: React.ReactNode
+  children?: React.ReactNode
+}) {
+  const index = STEPS.findIndex((s) => s.id === step)
+  return (
+    <header className="mb-10">
+      <Eyebrow className="hidden lg:flex">
+        Step {index + 1} of {STEPS.length}
+      </Eyebrow>
+      <h1 className="font-display text-h1 lg:mt-4">{title}</h1>
+      {children && <div className="mt-4 text-lede text-ink-soft">{children}</div>}
+    </header>
+  )
+}
+
+/** Back / Continue bar. Sticks to the bottom of the screen on phones. */
+export function StepFooter({
+  step,
+  onContinue,
+  continueLabel = "Continue",
+  variant = "default",
+  pending = false,
+  extra,
+}: {
+  step: StepId
+  onContinue: () => void
+  continueLabel?: string
+  variant?: "default" | "accent"
+  pending?: boolean
+  extra?: React.ReactNode
+}) {
+  const router = useRouter()
+  const prev = prevStep(step)
+  return (
+    <div className="sticky bottom-0 z-20 -mx-5 mt-12 border-t border-line bg-ivory/90 px-5 py-4 backdrop-blur-md md:static md:mx-0 md:border-0 md:bg-transparent md:px-0 md:py-0 md:backdrop-blur-none">
+      <div className="flex items-center justify-between gap-3">
+        {prev ? (
+          <Button variant="ghost" onClick={() => router.push(stepHref(prev))}>
+            <ArrowLeftIcon /> Back
+          </Button>
+        ) : (
+          <span />
+        )}
+        <div className="flex items-center gap-2">
+          {extra}
+          <Button variant={variant} size="lg" onClick={onContinue} disabled={pending} className="min-w-36">
+            {pending ? <Loader2Icon className="animate-spin" /> : null}
+            {continueLabel}
+            {!pending && <ArrowRightIcon />}
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** A quiet divider with a small heading, for longer screens. */
+export function StepSection({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="grid gap-8 border-t border-line pt-10 first:border-0 first:pt-0">
+      <h2 className="font-display text-h3">{title}</h2>
+      {children}
+    </section>
+  )
+}

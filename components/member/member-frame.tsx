@@ -13,6 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { formatMemberNo } from "@/lib/format"
 import { useJoinHydrated, useJoinStore } from "@/lib/store/join"
 import { useMemberHydrated } from "@/lib/store/member"
+import { useRecruiterHydrated } from "@/lib/store/recruiter"
 import { useOnboardingHydrated, useOnboardingStore } from "@/lib/store/onboarding"
 import { useReviewHydrated, useReviewStore } from "@/lib/store/review"
 import { useNow } from "@/lib/use-now"
@@ -33,7 +34,7 @@ export const useMemberNow = () => React.useContext(NowContext)
 
 export function MemberFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
-  const hydrated = [useOnboardingHydrated(), useJoinHydrated(), useReviewHydrated(), useMemberHydrated()].every(Boolean)
+  const hydrated = [useOnboardingHydrated(), useJoinHydrated(), useReviewHydrated(), useMemberHydrated(), useRecruiterHydrated()].every(Boolean)
   const now = useNow(60_000)
   const decision = useReviewStore((s) => s.decision)
   const memberNo = useReviewStore((s) => s.memberNo)

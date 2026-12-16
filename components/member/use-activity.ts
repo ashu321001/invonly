@@ -1,17 +1,36 @@
 "use client"
 
 import * as React from "react"
-import { sampleActivity } from "@/data/activity"
+import { ME, sampleActivity } from "@/data/activity"
 import { activityStats, unlockRows } from "@/lib/member"
 import { useMemberStore } from "@/lib/store/member"
+import { ME_RECRUITER, useRecruiterStore } from "@/lib/store/recruiter"
+import type { Recruiter } from "@/types/recruiter"
 import { useMemberNow } from "./member-frame"
 
-/** Recruiter activity on the member's profile (sample data in Phase 1). */
+/**
+ * Recruiter activity on the member's profile: sample data, plus anything done
+ * on the recruiter side of this preview (unlocks and profile views of "me").
+ */
 export function useActivity() {
   const now = useMemberNow()
   const empty = useMemberStore((s) => s.demoNoActivity)
+  const r = useRecruiterStore()
   return React.useMemo(() => {
-    const { unlocks, views } = empty ? { unlocks: [], views: [] } : sampleActivity(now)
-    return { now, unlocks: unlockRows(unlocks), views, stats: activityStats(unlocks, views, now) }
-  }, [now, empty])
+    const sample = empty ? { unlocks: [], views: [] } : sampleActivity(now)
+    const mine = r.verification === "verified" && r.company && r.account
+    const liveUnlocks = mine ? r.unlocks.filter((u) => u.candidateId === ME) : []
+    const liveViews = mine ? r.views.filter((v) => v.candidateId === ME) : []
+    const unlocks = [...liveUnlocks, ...sample.unlocks]
+    const views = [...liveViews, ...sample.views]
+    const me: Recruiter[] = mine
+      ? [{ id: ME_RECRUITER, name: r.account!.name, title: r.account!.title, companyId: r.company!.id, verification: { status: "verified", method: "work-email" } }]
+      : []
+    return {
+      now,
+      unlocks: unlockRows(unlocks, { companies: r.company ? [r.company] : [], recruiters: me }),
+      views,
+      stats: activityStats(unlocks, views, now),
+    }
+  }, [now, empty, r.verification, r.company, r.account, r.unlocks, r.views])
 }

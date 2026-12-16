@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { Wordmark } from "@/components/brand/wordmark"
 
 export function SiteFooter() {
@@ -13,16 +14,25 @@ export function SiteFooter() {
         <div className="text-sm">
           <p className="font-semibold text-fg">For candidates</p>
           <ul className="mt-3 grid gap-2 text-fg-muted">
+            <li>
+              <Link href="/join" className="hover:text-fg">Join with an invite</Link>
+            </li>
             <li>Free, always</li>
             <li>Contact locked until unlock</li>
-            <li>Block any company</li>
           </ul>
         </div>
         <div className="text-sm">
           <p className="font-semibold text-fg">For recruiters</p>
           <ul className="mt-3 grid gap-2 text-fg-muted">
-            <li>Verified access only</li>
-            <li>Opening soon</li>
+            <li>
+              <Link href="/hire" className="hover:text-fg">Hire on InvOnly</Link>
+            </li>
+            <li>
+              <Link href="/hire/sign-up" className="hover:text-fg">Get verified access</Link>
+            </li>
+            <li>
+              <Link href="/r/search" className="hover:text-fg">Recruiter sign in</Link>
+            </li>
           </ul>
         </div>
       </div>

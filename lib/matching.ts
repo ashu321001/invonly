@@ -173,7 +173,8 @@ export function matchCandidate(
   if (overlaps(p.privacy.blocked, [company.name, ...groupNames])) reasons.push("blocked")
   if (p.preferences.stages.length && !p.preferences.stages.includes(company.stage)) reasons.push("company-stage")
   if (p.expectations.minimum !== undefined && search.budget.max < p.expectations.minimum) reasons.push("budget")
-  if (p.preferences.cities.length && !locationsFit(p.preferences.cities, search.cities)) reasons.push("city")
+  // A search with no locations means "anywhere"
+  if (search.cities.length && p.preferences.cities.length && !locationsFit(p.preferences.cities, search.cities)) reasons.push("city")
 
   // Search-side fit
   if (p.employment.function && search.functions.length && !search.functions.includes(p.employment.function)) {

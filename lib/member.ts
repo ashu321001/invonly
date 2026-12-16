@@ -24,12 +24,16 @@ export function activityStats(unlocks: Unlock[], views: ProfileView[], now: Date
 
 export type UnlockRow = Unlock & { company: Company; recruiter?: Recruiter; search?: RecruiterSearch }
 
-export function unlockRows(unlocks: Unlock[]): UnlockRow[] {
+export function unlockRows(
+  unlocks: Unlock[],
+  /** Companies and recruiters beyond the sample data (e.g. the recruiter side of this preview) */
+  extra: { companies?: Company[]; recruiters?: Recruiter[] } = {}
+): UnlockRow[] {
   return unlocks
     .map((u) => ({
       ...u,
-      company: companyById(u.companyId)!,
-      recruiter: recruiterById(u.recruiterId),
+      company: (companyById(u.companyId) ?? extra.companies?.find((c) => c.id === u.companyId)) as Company,
+      recruiter: recruiterById(u.recruiterId) ?? extra.recruiters?.find((r) => r.id === u.recruiterId),
       search: sampleSearches.find((s) => s.id === u.searchId),
     }))
     .filter((u) => u.company)

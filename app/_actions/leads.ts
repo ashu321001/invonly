@@ -4,6 +4,7 @@ import { getSupabase } from "@/lib/supabase/server"
 import { mode } from "@/lib/server/env"
 import { currentAccount } from "@/lib/server/auth"
 import { notifyAdmins, sendEmail } from "@/lib/server/email"
+import { alertTelegram } from "@/lib/server/telegram"
 import { logError } from "@/lib/server/alert"
 import {
   candidateLeadSchema,
@@ -108,7 +109,7 @@ export async function syncCandidateProfile(input: ProfileSyncInput, submitted = 
       ...(submitted ? { submitted_at: at } : {}),
     })
     .eq("id", v.leadId)
-    .select("name, email")
+    .select("name, email, created_at")
     .maybeSingle()
   if (lead.error) return fail("profile", lead.error)
   if (!lead.data) return fail("profile", { message: "no lead" })
@@ -119,6 +120,19 @@ export async function syncCandidateProfile(input: ProfileSyncInput, submitted = 
     : await db.from("candidate_leads").update({ status: "onboarding" }).eq("id", v.leadId).eq("status", "signed_up")
   if (status.error) return fail("profile", status.error)
 
+  if (submitted) {
+    const p = (v.profile ?? {}) as { employment?: { title?: string; company?: string } }
+    const mins = Math.round((Date.now() - new Date(lead.data.created_at as string).getTime()) / 60000)
+    alertTelegram(
+      "📝 Profile submitted for review",
+      [
+        ["Name", lead.data.name],
+        ["Role", [p.employment?.title, p.employment?.company].filter(Boolean).join(" at ") || null],
+        ["Onboarding took", mins < 120 ? `${mins} min` : `${Math.round(mins / 60)} h`],
+      ],
+      `/admin/candidates/${v.leadId}`
+    )
+  }
   if (submitted && mode() === "live") {
     const first = lead.data.name.split(" ")[0]
     await Promise.all([
@@ -186,6 +200,16 @@ export async function recordRecruiterLead(input: RecruiterLeadInput): Promise<Re
     source: v.source,
   })
   if (error) return fail("recruiter", error)
+  alertTelegram(
+    "🏢 New recruiter sign-up",
+    [
+      ["Name", `${v.name}${v.title ? `, ${v.title}` : ""}`],
+      ["Company", v.company.name],
+      ["Work email", v.workEmail],
+      ["Domain", v.company.domain],
+    ],
+    "/admin/recruiters"
+  )
   if (mode() === "live") {
     await notifyAdmins(
       `Recruiter to verify: ${v.company.name}`,

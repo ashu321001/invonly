@@ -11,6 +11,7 @@ import { DISPOSABLE_MESSAGE, isDisposableEmail } from "@/lib/disposable"
 import { STEPS, stepHref } from "@/lib/onboarding/steps"
 import type { Company } from "@/types/recruiter"
 import { logError } from "@/lib/server/alert"
+import { alertTelegram } from "@/lib/server/telegram"
 import type { JobFunction } from "@/types/profile"
 
 /**
@@ -282,10 +283,34 @@ export async function completeCandidateSignup(
     return fail("We couldn’t save your account. Please try again.")
   }
   // Count the invite and remember who referred them; an invalid code changes nothing
+  let referrer: string | null = null
   if (v.path === "invite" && v.inviteCode) {
     const used = await getSupabase()!.rpc("use_invite_code", { p_code: v.inviteCode.toUpperCase(), p_lead: leadId })
     if (used.error) logError("invites", `Couldn’t count an invite code: ${used.error.message}`)
+    const ref = await getSupabase()!
+      .from("candidate_leads")
+      .select("referrer:candidate_leads!candidate_leads_referred_by_lead_id_fkey(name)")
+      .eq("id", leadId)
+      .maybeSingle()
+    const r = ref.data?.referrer as { name?: string } | { name?: string }[] | null | undefined
+    referrer = (Array.isArray(r) ? r[0]?.name : r?.name) ?? (used.data ? "InvOnly team" : null)
   }
+  const src = v.source as Record<string, string | undefined> | undefined
+  alertTelegram(
+    "🟢 New candidate sign-up",
+    [
+      ["Name", v.name],
+      ["Email", account.email],
+      ["Phone", v.phone],
+      ["Joined via", v.path === "invite" ? `invite ${v.inviteCode?.toUpperCase() ?? ""}` : "applied without invite"],
+      ["Referred by", referrer],
+      ["Experience", v.answers.experience],
+      ["Discipline", v.answers.discipline],
+      ["Open to", v.answers.location],
+      ["Source", [src?.utm_source, src?.utm_campaign, src?.referrer].filter(Boolean).join(" · ") || null],
+    ],
+    `/admin/candidates/${leadId}`
+  )
   return { ok: true, leadId, next: "/onboarding/cv" }
 }
 
@@ -322,7 +347,9 @@ export async function confirmWorkEmail(email: string, code: string): Promise<{ o
     .eq("id", lead.id)
   if (error) return fail("We couldn’t save that. Please try again.")
   await db.from("candidate_leads").update({ status: "verified" }).eq("id", lead.id).in("status", ["signed_up", "onboarding", "submitted"])
-  return { ok: true, kind: payload.kind, domain: email.trim().toLowerCase().split("@")[1] ?? "" }
+  const domain = email.trim().toLowerCase().split("@")[1] ?? ""
+  alertTelegram("✅ Email verified", [["Name", lead.name as string], ["Verified with", `${payload.kind} email @${domain}`]], `/admin/candidates/${lead.id}`)
+  return { ok: true, kind: payload.kind, domain }
 }
 
 /**

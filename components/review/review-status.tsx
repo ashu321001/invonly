@@ -2,12 +2,13 @@
 
 import Link from "next/link"
 import { ArrowRightIcon, CheckIcon, PlusIcon } from "lucide-react"
-import { AnonymousCard } from "@/components/brand/anonymous-card"
+import { ProfileCard } from "@/components/brand/profile-card"
+import { useJoinStore } from "@/lib/store/join"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
 import { formatDate } from "@/lib/format"
-import { toAnonymousCard } from "@/lib/matching"
+import { toRecruiterCard } from "@/lib/matching"
 import { completeness, decisionHref, REVIEW_TARGET_HOURS, reviewClock } from "@/lib/review"
 import { useOnboardingStore } from "@/lib/store/onboarding"
 import { useReviewStore } from "@/lib/store/review"
@@ -17,6 +18,7 @@ import { StatusTimeline } from "./status-timeline"
 
 export function ReviewStatus() {
   const profile = useOnboardingStore()
+  const accountName = useJoinStore((st) => st.account?.name) ?? ""
   const { submittedAt } = profile
   const { verification, decision } = useReviewStore()
   const now = useNow(60_000)
@@ -49,18 +51,18 @@ export function ReviewStatus() {
 
   const clock = now ? reviewClock(submittedAt, now) : null
   const { score, items } = completeness(profile, verification)
-  const card = toAnonymousCard({ id: "me", profile, verification })
+  const card = toRecruiterCard({ id: "me", name: accountName, profile, verification })
 
   return (
     <div className="grid gap-14">
       {decision && (
         <Link
           href={decisionHref[decision]}
-          className="flex items-center justify-between gap-4 rounded-card bg-ink px-5 py-4 text-ivory outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
+          className="flex items-center justify-between gap-4 rounded-card bg-lime px-5 py-4 text-on-lime outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
         >
           <span>
             <span className="block font-display text-lg">Your decision is ready.</span>
-            <span className="text-sm text-ivory/70">We’ve also sent it to your email.</span>
+            <span className="text-sm text-on-lime/70">We’ve also sent it to your email.</span>
           </span>
           <ArrowRightIcon aria-hidden className="size-5 shrink-0" />
         </Link>
@@ -152,17 +154,17 @@ export function ReviewStatus() {
         <div>
           <h2 id="card-heading" className="font-display text-h3">How recruiters will see you</h2>
           <p className="mt-1 text-sm leading-relaxed text-ink-muted">
-            Once you’re accepted. Your name and employer stay hidden until a verified recruiter unlocks you.
+            Once you’re accepted. Your email, phone number and CV stay locked until a verified recruiter unlocks you.
           </p>
         </div>
-        <AnonymousCard card={card} />
+        <ProfileCard card={card} />
       </section>
 
       <section aria-labelledby="next-heading" className="grid gap-4">
         <h2 id="next-heading" className="font-display text-h3">What happens next</h2>
         <ol className="grid gap-3 text-[0.9375rem] leading-relaxed text-ink-soft">
           <li>
-            <span className="font-medium text-ink">Accepted:</span> you get your membership card, and your anonymous card
+            <span className="font-medium text-ink">Accepted:</span> you get your membership card, and your profile card
             joins the pool.
           </li>
           <li>

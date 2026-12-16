@@ -1,13 +1,15 @@
-import type { AnonymousCard } from "@/types/candidate"
+import type { RecruiterCard } from "@/types/candidate"
 
-/** Fictional anonymous cards, as recruiters would see them. Used on the landing page. */
-export const sampleCards: AnonymousCard[] = [
+/** Fictional members, as recruiters see them in search. Used on the landing page. */
+export const sampleCards: RecruiterCard[] = [
   {
     candidateId: "sample-1",
+    name: "Ishita Menon",
     headline: "Senior Product Manager",
     function: "product",
     experienceYears: 6,
-    currentCompany: "Fintech · Late stage",
+    employer: "Paisaflow",
+    employerNote: "Fintech · Late stage",
     skills: ["Payments", "UPI", "Roadmapping", "Product analytics", "SQL"],
     payBand: { min: 50, max: 60 },
     payBandVisible: true,
@@ -19,10 +21,12 @@ export const sampleCards: AnonymousCard[] = [
   },
   {
     candidateId: "sample-2",
+    name: "Karan Bhatia",
     headline: "Staff Software Engineer",
     function: "engineering",
     experienceYears: 8,
-    currentCompany: "SaaS · Listed",
+    employer: "Stackwise",
+    employerNote: "SaaS · Listed",
     skills: ["Go", "Kubernetes", "Distributed systems", "Kafka", "AWS"],
     payBand: { min: 75, max: 90 },
     payBandVisible: true,
@@ -34,10 +38,12 @@ export const sampleCards: AnonymousCard[] = [
   },
   {
     candidateId: "sample-3",
+    name: "Meghna Iyer",
     headline: "Machine Learning Engineer",
     function: "data-ml",
     experienceYears: 4,
-    currentCompany: "Commerce · Late stage",
+    employer: "Cartwheel",
+    employerNote: "Commerce · Late stage",
     skills: ["Search and ranking", "PyTorch", "Python", "Spark"],
     payBand: { min: 40, max: 50 },
     payBandVisible: false,

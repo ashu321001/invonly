@@ -5,17 +5,17 @@ import { Slot } from "radix-ui"
 
 /** Quiet labels. Status variants always carry a word, never colour alone. */
 const badgeVariants = cva(
-  "inline-flex h-6 w-fit shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-full border px-2.5 text-xs font-medium whitespace-nowrap [&>svg]:pointer-events-none [&>svg]:size-3",
+  "inline-flex h-6 w-fit shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-full border px-2.5 text-xs font-medium tracking-[-0.005em] whitespace-nowrap [&>svg]:pointer-events-none [&>svg]:size-3",
   {
     variants: {
       variant: {
-        default: "border-transparent bg-ink text-ivory",
-        outline: "border-ink/15 text-ink-soft",
-        secondary: "border-transparent bg-bone text-ink-soft",
-        accent: "border-oxblood/25 bg-oxblood/[0.06] text-oxblood",
-        positive: "border-sage/25 bg-sage/[0.08] text-sage",
-        caution: "border-ochre/25 bg-ochre/[0.08] text-ochre",
-        destructive: "border-destructive/25 bg-destructive/[0.06] text-destructive",
+        default: "border-transparent bg-lime text-on-lime",
+        outline: "border-hairline-strong bg-white/[0.03] text-fg-soft",
+        secondary: "border-hairline bg-elevated text-fg-soft",
+        accent: "border-lime/30 bg-lime/10 text-lime",
+        positive: "border-positive/30 bg-positive/10 text-positive",
+        caution: "border-warn/30 bg-warn/10 text-warn",
+        destructive: "border-danger/30 bg-danger/10 text-danger",
       },
     },
     defaultVariants: {

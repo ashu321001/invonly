@@ -1,12 +1,12 @@
 /**
- * Two-way preference matching and the anonymous card.
+ * Two-way preference matching and the recruiter card.
  *
  * Pure functions with no dates read from the clock: pass `now` in. The
  * candidate screens use these today ("How recruiters see you", "searches
  * you'd appear in"); recruiter search reuses them later.
  */
 import { describeEmployer } from "@/data/companies"
-import type { AnonymousCard, Badge, CandidateRecord, Verification } from "@/types/candidate"
+import type { Badge, CandidateRecord, RecruiterCard, Verification } from "@/types/candidate"
 import type { Profile } from "@/types/profile"
 import type { Company, RecruiterSearch } from "@/types/recruiter"
 
@@ -46,7 +46,7 @@ export function payBandFrom(e: Profile["expectations"]): { min: number; max: num
   return { min, max: max === min ? min + 5 : max }
 }
 
-/* Anonymous card ------------------------------------------------------ */
+/* Recruiter card ------------------------------------------------------ */
 
 export const badgeLabels: Record<Badge, string> = {
   "work-verified": "Work email verified",
@@ -68,19 +68,24 @@ export function badgesFor(profile: Profile, verification?: Verification): Badge[
   return out
 }
 
-export function toAnonymousCard(input: {
+/** The card recruiters see in search. Never includes email, phone or the CV. */
+export function toRecruiterCard(input: {
   id: string
+  name: string
   profile: Profile
   verification?: Verification
   preferencesUpdatedAt?: string
-}): AnonymousCard {
+}): RecruiterCard {
   const { profile: p } = input
   return {
     candidateId: input.id,
+    name: input.name.trim() || "Your name",
     headline: p.employment.title.trim() || "Your title",
     function: p.employment.function,
     experienceYears: p.employment.totalYears,
-    currentCompany: describeEmployer(p.employment.company),
+    employer: p.employment.company.trim() || undefined,
+    employerNote: describeEmployer(p.employment.company),
+    college: p.education.college.trim() || undefined,
     skills: p.education.skills.slice(0, 6),
     payBand: payBandFrom(p.expectations),
     payBandVisible: p.privacy.showPayBand,

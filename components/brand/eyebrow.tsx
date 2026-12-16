@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils"
 
-/** Small uppercase label above a heading, e.g. "MEMBERS ONLY". */
+/** A short label above a heading, e.g. "Members only". */
 export function Eyebrow({
   children,
   rule = false,
@@ -16,14 +16,14 @@ export function Eyebrow({
   return (
     <p
       className={cn(
-        "flex items-center gap-3 text-eyebrow font-medium uppercase",
-        tone === "muted" && "text-ink-muted",
-        tone === "accent" && "text-oxblood",
-        tone === "ivory" && "text-ivory/60",
+        "flex items-center gap-2 text-sm font-semibold tracking-[-0.005em]",
+        tone === "muted" && "text-fg-muted",
+        tone === "accent" && "text-lime",
+        tone === "ivory" && "text-fg-soft",
         className
       )}
     >
-      {rule && <span aria-hidden className="h-px w-6 bg-current opacity-60" />}
+      {rule && <span aria-hidden className="size-1.5 rounded-full bg-current" />}
       {children}
     </p>
   )

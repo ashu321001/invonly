@@ -7,6 +7,7 @@ import type { z } from "zod"
 import { issuesToErrors } from "@/lib/schemas/onboarding"
 import { nextStep, stepHref, type StepId } from "@/lib/onboarding/steps"
 import { useOnboardingStore } from "@/lib/store/onboarding"
+import { useEmbedded } from "./embedded"
 
 /**
  * Validation for one onboarding screen. Errors stay hidden until the person
@@ -18,6 +19,7 @@ export function useStepForm<S extends z.ZodType>(step: StepId, schema: S, data: 
   const returnTo = useOnboardingStore((s) => s.returnTo)
   const setReturnTo = useOnboardingStore((s) => s.setReturnTo)
   const [attempted, setAttempted] = React.useState(false)
+  const embedded = useEmbedded()
 
   const result = schema.safeParse(data)
   const errors: Record<string, string> = attempted && !result.success ? issuesToErrors(result.error) : {}
@@ -36,6 +38,10 @@ export function useStepForm<S extends z.ZodType>(step: StepId, schema: S, data: 
       return
     }
     complete(step)
+    if (embedded) {
+      toast("Saved.")
+      return embedded.onDone()
+    }
     if (returnTo) {
       // Editing one section from the member profile: save and go back
       setReturnTo(null)

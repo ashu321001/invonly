@@ -89,7 +89,7 @@ export function OnboardingFrame({ children }: { children: React.ReactNode }) {
                   <span
                     className={cn(
                       "flex size-6 shrink-0 items-center justify-center rounded-full border text-xs tabular-nums transition-colors",
-                      done && !isCurrent && "border-ink bg-ink text-ivory",
+                      done && !isCurrent && "border-lime bg-lime text-on-lime",
                       isCurrent && "border-oxblood text-oxblood",
                       !done && !isCurrent && "border-ink/20 text-ink-muted"
                     )}

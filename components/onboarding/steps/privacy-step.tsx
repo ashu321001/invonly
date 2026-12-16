@@ -3,7 +3,8 @@
 import * as React from "react"
 import { useRouter } from "next/navigation"
 import { PlusIcon } from "lucide-react"
-import { AnonymousCard } from "@/components/brand/anonymous-card"
+import { ProfileCard } from "@/components/brand/profile-card"
+import { useEmbedded } from "@/components/onboarding/embedded"
 import { Field } from "@/components/onboarding/field"
 import { StepFooter, StepIntro, StepSection } from "@/components/onboarding/step-parts"
 import { TagPicker } from "@/components/onboarding/tag-picker"
@@ -12,7 +13,8 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Switch } from "@/components/ui/switch"
 import { companies, relatedCompanies } from "@/data/companies"
-import { toAnonymousCard } from "@/lib/matching"
+import { toRecruiterCard } from "@/lib/matching"
+import { useJoinStore } from "@/lib/store/join"
 import { privacySchema } from "@/lib/schemas/onboarding"
 import { useOnboardingStore } from "@/lib/store/onboarding"
 import type { Privacy } from "@/types/profile"
@@ -26,7 +28,9 @@ export function PrivacyStep() {
   const set = (patch: Partial<Privacy>) => update("privacy", patch)
   const { errors, onContinue } = useStepForm("privacy", privacySchema, data)
   const [pending, setPending] = React.useState(false)
-  const card = toAnonymousCard({ id: "me", profile })
+  const embedded = useEmbedded()
+  const name = useJoinStore((s) => s.account?.name) ?? ""
+  const card = toRecruiterCard({ id: "me", name, profile })
 
   const employer = profile.employment.company.trim()
   const suggestions = [employer, ...(relatedCompanies[employer] ?? [])].filter(
@@ -34,6 +38,7 @@ export function PrivacyStep() {
   )
 
   function onSubmit() {
+    if (embedded) return onContinue()
     onContinue(async () => {
       setPending(true)
       await new Promise((r) => setTimeout(r, 900)) // simulated submit
@@ -52,7 +57,7 @@ export function PrivacyStep() {
         <StepSection title="Block companies">
           <Field
             label="Companies that should never see you"
-            hint="Blocked companies can’t see your profile, not even anonymously."
+            hint="Blocked companies never see your profile in search. Your current employer is blocked for you."
           >
             {(p) => (
               <TagPicker
@@ -105,11 +110,11 @@ export function PrivacyStep() {
           </label>
         </StepSection>
 
-        <StepSection title="What recruiters see first">
-          <AnonymousCard card={card} />
+        <StepSection title="What recruiters see">
+          <ProfileCard card={card} interactive={false} />
           <p className="-mt-4 text-sm text-ink-muted">
-            Your name, employer, college and CV are shared only when a verified recruiter unlocks your profile.
-            You’ll see who, and when.
+            Your email, phone number and CV stay locked until a verified recruiter unlocks your profile. You’ll see
+            who, and when.
           </p>
         </StepSection>
 
@@ -125,13 +130,19 @@ export function PrivacyStep() {
               checked={data.consentShare}
               onChange={(consentShare) => set({ consentShare })}
               error={errors.consentShare}
-              label="Verified recruiters can find my anonymous card in search and unlock my full profile with credits. I’ll see every company that does."
+              label="Verified recruiters can find my profile in search and unlock my contact details with credits. I’ll see every company that does."
             />
           </div>
         </StepSection>
       </div>
 
-      <StepFooter step="privacy" onContinue={onSubmit} continueLabel="Submit for review" variant="accent" pending={pending} />
+      <StepFooter
+        step="privacy"
+        onContinue={onSubmit}
+        continueLabel="Submit for review"
+        variant="accent"
+        pending={pending}
+      />
     </>
   )
 }

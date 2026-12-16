@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { BadgeCheckIcon, BanIcon, FlagIcon, UndoIcon } from "lucide-react"
+import { BadgeCheckIcon, BanIcon, FlagIcon, UndoIcon, UnlockIcon } from "lucide-react"
 import { toast } from "sonner"
 import { ChoiceCards } from "@/components/brand/choice-card"
 import { Badge } from "@/components/ui/badge"
@@ -25,6 +25,7 @@ import { WINDOW_DAYS, type UnlockRow } from "@/lib/member"
 import { useMemberStore } from "@/lib/store/member"
 import { useOnboardingStore } from "@/lib/store/onboarding"
 import type { SpamReport } from "@/types/recruiter"
+import { CompanyLogo, CountUp, Tile } from "./dash-parts"
 import { MemberHeading } from "./member-frame"
 import { useActivity } from "./use-activity"
 
@@ -50,103 +51,120 @@ export function UnlocksView() {
   const { now, unlocks, stats } = useActivity()
   const reports = useMemberStore((s) => s.reports)
   const { isBlocked, unblock } = useBlocking()
+  const blockedCount = useOnboardingStore((s) => s.privacy.blocked.length)
   const [blocking, setBlocking] = React.useState<UnlockRow | null>(null)
   const [reporting, setReporting] = React.useState<UnlockRow | null>(null)
 
   return (
-    <div className="grid gap-10">
-      <MemberHeading eyebrow="Unlocks" title="Who unlocked you.">
-        <p>Every company that opened your full profile, the person who did it and when. Block or report anyone.</p>
+    <div className="grid gap-8">
+      <MemberHeading eyebrow="Recruiters" title="Recruiters who unlocked you.">
+        <p>
+          Every company that unlocked your contact details, the verified recruiter who did it and when. Block or report
+          anyone in one tap.
+        </p>
       </MemberHeading>
 
-      <h2 className="-mb-7 text-sm text-ink-muted">Last {WINDOW_DAYS} days</h2>
-      <dl className="grid grid-cols-2 gap-3">
-        <div className="rounded-card border border-line bg-paper p-5">
-          <dt className="text-sm text-ink-muted">Unlocks</dt>
-          <dd className="mt-1 font-display text-h1 text-oxblood tabular-nums">{stats.unlocks}</dd>
-        </div>
-        <div className="rounded-card border border-line bg-paper p-5">
-          <dt className="text-sm text-ink-muted">Card views</dt>
-          <dd className="mt-1 font-display text-h1 tabular-nums">{stats.views}</dd>
-        </div>
+      <dl className="grid grid-cols-3 gap-3">
+        {[
+          ["Unlocks", stats.unlocks, "text-lime"],
+          ["Profile views", stats.views, ""],
+          ["Blocked", blockedCount, ""],
+        ].map(([label, value, tone]) => (
+          <Tile key={label as string} className="p-4 sm:p-5">
+            <dt className="text-xs text-fg-muted sm:text-sm">{label}</dt>
+            <dd className={`mt-1 font-display text-h2 tracking-[-0.04em] tabular-nums ${tone}`}>
+              <CountUp value={value as number} />
+            </dd>
+          </Tile>
+        ))}
       </dl>
-      <p className="-mt-6 text-sm leading-relaxed text-ink-muted">
-        Views are counted, not named: a recruiter seeing your anonymous card learns nothing about you. Unlocks are
-        always named.
+      <p className="-mt-4 text-sm leading-relaxed text-fg-muted">
+        Last {WINDOW_DAYS} days. Views are counted, not named: a recruiter viewing your card never gets your contact
+        details. Unlocks are always named.
       </p>
 
       {unlocks.length === 0 ? (
-        <div className="rounded-card border border-dashed border-line px-6 py-10 text-center">
-          <p className="font-display text-h3">No unlocks yet.</p>
-          <p className="mx-auto mt-2 max-w-sm text-[0.9375rem] leading-relaxed text-ink-muted">
+        <Tile className="border-dashed px-6 py-12 text-center">
+          <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-lime/10">
+            <UnlockIcon aria-hidden className="size-5 text-lime" />
+          </span>
+          <p className="mt-4 font-display text-h3 tracking-[-0.03em]">No unlocks yet.</p>
+          <p className="mx-auto mt-2 max-w-sm text-[0.9375rem] leading-relaxed text-fg-muted">
             When a verified recruiter unlocks you, they’ll appear here with the date, and we’ll email you.
           </p>
           <Button asChild variant="outline" className="mt-5">
             <Link href="/card">See the searches you appear in</Link>
           </Button>
-        </div>
+        </Tile>
       ) : (
-        <ul className="grid gap-4">
+        <ul className="grid gap-3">
           {unlocks.map((u) => {
             const blocked = isBlocked(u.company.name)
             const reported = reports.some((r) => r.unlockId === u.id)
             return (
-              <li key={u.id} className="rounded-card border border-line bg-paper p-5 sm:p-6">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="min-w-0">
-                    <h2 className="font-display text-h3">{u.company.name}</h2>
-                    <p className="mt-0.5 text-sm text-ink-muted">
-                      {u.company.sector} · {u.company.stageLabel} · {u.company.size}
-                    </p>
+              <li key={u.id}>
+                <Tile className={`p-5 transition-colors sm:p-6 ${blocked ? "opacity-60" : "hover:border-hairline-strong"}`}>
+                  <div className="flex items-start gap-4">
+                    <CompanyLogo name={u.company.name} className="size-12 text-base" />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                        <h2 className="font-display text-xl tracking-[-0.03em]">{u.company.name}</h2>
+                        <time dateTime={u.at} className="text-sm text-fg-muted" title={formatDate(u.at)}>
+                          {formatAgo(u.at, now)}
+                        </time>
+                      </div>
+                      <p className="mt-0.5 text-sm text-fg-muted">
+                        {u.company.sector} · {u.company.stageLabel} · {u.company.size}
+                      </p>
+                      {u.recruiter && (
+                        <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.9375rem]">
+                          <span className="font-semibold text-fg">{u.recruiter.name}</span>
+                          <span className="text-fg-muted">{u.recruiter.title}</span>
+                          <span className="inline-flex items-center gap-1 rounded-full bg-positive/10 px-2 py-0.5 text-xs font-medium text-positive">
+                            <BadgeCheckIcon aria-hidden className="size-3.5" /> Verified recruiter
+                          </span>
+                        </p>
+                      )}
+                      {u.search && (
+                        <p className="mt-2 text-sm text-fg-muted">
+                          Found you searching for <span className="text-fg-soft">“{u.search.label}”</span>
+                        </p>
+                      )}
+                      <p className="mt-2 flex items-center gap-1.5 text-sm text-fg-muted">
+                        <UnlockIcon aria-hidden className="size-3.5 text-lime" /> Received your email, phone and CV
+                      </p>
+                    </div>
                   </div>
-                  <time dateTime={u.at} className="shrink-0 text-sm text-ink-muted" title={formatDate(u.at)}>
-                    {formatAgo(u.at, now)}
-                  </time>
-                </div>
 
-                {u.recruiter && (
-                  <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.9375rem] text-ink-soft">
-                    <span className="font-medium text-ink">{u.recruiter.name}</span>
-                    <span className="text-ink-muted">{u.recruiter.title}</span>
-                    <span className="inline-flex items-center gap-1 text-sm text-sage">
-                      <BadgeCheckIcon aria-hidden className="size-4" /> Verified recruiter
-                    </span>
-                  </p>
-                )}
-                {u.search && (
-                  <p className="mt-1 text-sm text-ink-muted">
-                    Found you searching for <span className="text-ink-soft">{u.search.label}</span>
-                  </p>
-                )}
-
-                <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-4">
-                  {blocked ? (
-                    <>
-                      <Badge variant="destructive">Blocked</Badge>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => {
-                          unblock(u.company.name)
-                          toast(`${u.company.name} unblocked.`)
-                        }}
-                      >
-                        <UndoIcon /> Unblock
+                  <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-hairline pt-4 sm:pl-16">
+                    {blocked ? (
+                      <>
+                        <Badge variant="destructive">Blocked</Badge>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => {
+                            unblock(u.company.name)
+                            toast(`${u.company.name} unblocked.`)
+                          }}
+                        >
+                          <UndoIcon /> Unblock
+                        </Button>
+                      </>
+                    ) : (
+                      <Button size="sm" variant="outline" onClick={() => setBlocking(u)} aria-label={`Block ${u.company.name}`}>
+                        <BanIcon /> Block
                       </Button>
-                    </>
-                  ) : (
-                    <Button size="sm" variant="outline" onClick={() => setBlocking(u)} aria-label={`Block ${u.company.name}`}>
-                      <BanIcon /> Block
-                    </Button>
-                  )}
-                  {reported ? (
-                    <Badge variant="secondary">Reported</Badge>
-                  ) : (
-                    <Button size="sm" variant="ghost" onClick={() => setReporting(u)} aria-label={`Report ${u.company.name} for spam`}>
-                      <FlagIcon /> Report
-                    </Button>
-                  )}
-                </div>
+                    )}
+                    {reported ? (
+                      <Badge variant="secondary">Reported</Badge>
+                    ) : (
+                      <Button size="sm" variant="ghost" onClick={() => setReporting(u)} aria-label={`Report ${u.company.name} for spam`}>
+                        <FlagIcon /> Report spam
+                      </Button>
+                    )}
+                  </div>
+                </Tile>
               </li>
             )
           })}
@@ -166,7 +184,7 @@ function BlockDialog({ unlock, onClose }: { unlock: UnlockRow | null; onClose: (
     <Dialog open={!!unlock} onOpenChange={(o) => !o && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="font-display text-h3 font-normal">Block {name}?</DialogTitle>
+          <DialogTitle className="font-display text-h3 tracking-[-0.03em]">Block {name}?</DialogTitle>
           <DialogDescription>
             {name} will no longer find you in search and can’t open your profile again. Unblock any time from your
             privacy settings.
@@ -226,10 +244,10 @@ function ReportSheet({ unlock, onClose }: { unlock: UnlockRow | null; onClose: (
 
   return (
     <Sheet open={!!unlock} onOpenChange={(o) => !o && close()}>
-      <SheetContent side="bottom" className="max-h-[90dvh] overflow-y-auto rounded-t-[20px] bg-paper">
+      <SheetContent side="bottom" className="max-h-[90dvh] overflow-y-auto rounded-t-[20px]">
         <div className="mx-auto w-full max-w-lg">
           <SheetHeader>
-            <SheetTitle className="font-display text-h3 font-normal">Report {name}</SheetTitle>
+            <SheetTitle className="font-display text-h3 tracking-[-0.03em]">Report {name}</SheetTitle>
             <SheetDescription>
               Tell us what happened. Recruiters who misuse unlocks lose their access.
             </SheetDescription>
@@ -250,14 +268,14 @@ function ReportSheet({ unlock, onClose }: { unlock: UnlockRow | null; onClose: (
             </div>
             <div className="grid gap-2">
               <Label htmlFor={noteId}>
-                Anything else? <span className="font-normal text-ink-muted">· optional</span>
+                Anything else? <span className="font-normal text-fg-muted">· optional</span>
               </Label>
               <Textarea id={noteId} value={note} onChange={(e) => setNote(e.target.value)} placeholder="A sentence is plenty." />
             </div>
             {!isBlocked(name) && (
               <div className="flex items-center gap-3">
                 <Checkbox id={blockId} checked={alsoBlock} onCheckedChange={(c) => setAlsoBlock(c === true)} />
-                <Label htmlFor={blockId} className="font-normal text-ink-soft">
+                <Label htmlFor={blockId} className="font-normal text-fg-soft">
                   Also block {name}
                 </Label>
               </div>

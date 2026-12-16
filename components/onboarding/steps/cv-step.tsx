@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { toast } from "sonner"
 import { useRouter } from "next/navigation"
 import { AnimatePresence, motion } from "motion/react"
 import { CheckIcon, FileTextIcon, Loader2Icon } from "lucide-react"
@@ -11,6 +12,7 @@ import { sampleCv } from "@/data/sample-cv"
 import { EASE } from "@/lib/motion"
 import { stepHref } from "@/lib/onboarding/steps"
 import { useJoinStore } from "@/lib/store/join"
+import { useEmbedded } from "@/components/onboarding/embedded"
 import { useOnboardingStore } from "@/lib/store/onboarding"
 
 const READING_STEPS = ["Reading your CV", "Finding your roles and dates", "Picking out your skills"]
@@ -19,6 +21,7 @@ export function CvStep() {
   const router = useRouter()
   const firstName = useJoinStore((s) => s.account?.name.split(" ")[0])
   const { cv, cvSkipped, employment, education, setCv, skipCv, prefill, complete, returnTo, setReturnTo } = useOnboardingStore()
+  const embedded = useEmbedded()
   const [reading, setReading] = React.useState<number | null>(null)
   const [error, setError] = React.useState<string>()
 
@@ -40,6 +43,10 @@ export function CvStep() {
       return
     }
     complete("cv")
+    if (embedded) {
+      toast("Saved.")
+      return embedded.onDone()
+    }
     if (returnTo) {
       setReturnTo(null)
       return router.push(returnTo)

@@ -21,6 +21,9 @@ export type Badge =
 /** A member of the pool, as stored. Recruiter-side search reads from this. */
 export type CandidateRecord = {
   id: string
+  name: string
+  /** Private. Shared only with a verified recruiter who unlocks this candidate. */
+  contact: { email: string; phone: string }
   memberNo?: number
   status: MemberStatus
   profile: Profile
@@ -33,16 +36,24 @@ export type CandidateRecord = {
 }
 
 /**
- * What recruiters see before unlocking: no name, employer, college or CV.
+ * What recruiters see in search, before unlocking: the working profile,
+ * including name, employer and college. Contact details (email, phone) and
+ * the CV file are never part of it; they open only when a verified recruiter
+ * unlocks the candidate. Companies the candidate blocked never see it.
  * Derived from a CandidateRecord, never stored separately.
  */
-export type AnonymousCard = {
+export type RecruiterCard = {
   candidateId: string
+  name: string
+  /** Current title, e.g. "Senior Software Engineer" */
   headline: string
   function?: JobFunction
   experienceYears?: number
-  /** e.g. "Fintech · Series C", describing the current employer without naming it */
-  currentCompany?: string
+  /** Current employer's name */
+  employer?: string
+  /** e.g. "Fintech · Late stage", shown next to the employer */
+  employerNote?: string
+  college?: string
   skills: string[]
   /** Expected fixed pay band in lakhs, rounded to ₹5 L steps */
   payBand: { min: number; max: number } | null

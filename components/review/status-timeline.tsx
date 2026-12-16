@@ -16,13 +16,13 @@ export function StatusTimeline({ steps, className }: { steps: TimelineStep[]; cl
           {i < steps.length - 1 && (
             <span
               aria-hidden
-              className={cn("absolute top-7 bottom-1 left-[0.6875rem] w-px", s.state === "done" ? "bg-ink/40" : "bg-line")}
+              className={cn("absolute top-7 bottom-1 left-[0.6875rem] w-px", s.state === "done" ? "bg-lime/40" : "bg-line")}
             />
           )}
           <span
             className={cn(
               "relative flex size-6 shrink-0 items-center justify-center rounded-full border text-xs",
-              s.state === "done" && "border-ink bg-ink text-ivory",
+              s.state === "done" && "border-lime bg-lime text-on-lime",
               s.state === "current" && "border-oxblood bg-paper",
               s.state === "upcoming" && "border-ink/20 bg-paper"
             )}

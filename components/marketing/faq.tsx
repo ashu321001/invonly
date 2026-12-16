@@ -7,15 +7,15 @@ const faqs = [
   },
   {
     q: "What do recruiters see before they unlock me?",
-    a: "An anonymous card: your role, years of experience, skills, notice period, cities and badges such as a verified work email. Your expected pay band only if you choose to show it. Never your name, employer, college or CV.",
+    a: "Your profile card: name, role, current company, experience, skills, notice period, cities and verified badges, plus your expected pay band if you choose to show it. Your email and phone number stay locked until a verified recruiter unlocks you.",
   },
   {
     q: "What happens when a company unlocks me?",
-    a: "A verified recruiter sees your full profile, CV and contact details, and will usually get in touch. The company and date appear in your account straight away, and you can block or report them.",
+    a: "A verified recruiter gets your email, phone number and CV, and will usually get in touch. The company and date appear in your account straight away, and you can block or report them.",
   },
   {
     q: "Can my current employer find me?",
-    a: "Not if you block them. Blocked companies, and their group companies, never see you in search, not even anonymously.",
+    a: "No. Your current employer is blocked by default, and you can block any other company too. Blocked companies, and their group companies, never see you in search.",
   },
   {
     q: "Who can search the pool?",
@@ -34,17 +34,17 @@ const faqs = [
 /** Native <details> accordion: accessible and dependency-free. */
 export function Faq() {
   return (
-    <div className="divide-y divide-line border-y border-line">
+    <div className="grid gap-2">
       {faqs.map((f) => (
-        <details key={f.q} className="group">
+        <details key={f.q} className="group rounded-2xl border border-hairline bg-surface/60 px-5 transition-colors open:bg-surface hover:border-hairline-strong">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/20 [&::-webkit-details-marker]:hidden">
-            <span className="font-display text-h3">{f.q}</span>
+            <span className="text-[1.0625rem] font-semibold tracking-[-0.01em]">{f.q}</span>
             <PlusIcon
               aria-hidden
-              className="size-5 shrink-0 text-ink-muted transition-transform duration-300 ease-club group-open:rotate-45"
+              className="size-5 shrink-0 text-fg-muted transition-transform duration-300 ease-club group-open:rotate-45 group-open:text-lime"
             />
           </summary>
-          <p className="max-w-prose pb-6 leading-relaxed text-ink-soft">{f.a}</p>
+          <p className="max-w-prose pb-5 leading-relaxed text-fg-soft">{f.a}</p>
         </details>
       ))}
     </div>

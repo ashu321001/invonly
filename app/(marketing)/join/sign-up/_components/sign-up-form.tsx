@@ -213,8 +213,8 @@ function AccountForm() {
               )}
             />
             <Label htmlFor={ids.consent} className="block text-[0.9375rem] leading-relaxed font-normal text-ink-soft">
-              I agree to the Terms and Privacy Policy, and to InvOnly keeping my name and employer
-              hidden until a verified recruiter unlocks my profile.
+              I agree to the Terms and Privacy Policy, and to InvOnly keeping my email and phone
+              number locked until a verified recruiter unlocks my profile.
             </Label>
           </div>
           {errors.consent && (

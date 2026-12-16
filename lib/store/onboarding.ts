@@ -119,9 +119,14 @@ export const useOnboardingStore = create<OnboardingState>()(
           }
         }),
       complete: (step) =>
-        set((s) => ({
-          completed: s.completed.includes(step) ? s.completed : [...s.completed, step],
-        })),
+        set((s) => {
+          const completed = s.completed.includes(step) ? s.completed : [...s.completed, step]
+          // Your current employer is blocked by default whenever you save your job
+          const employer = s.employment.company.trim()
+          if (step !== "employment" || !employer) return { completed }
+          if (s.privacy.blocked.some((b) => b.toLowerCase() === employer.toLowerCase())) return { completed }
+          return { completed, privacy: { ...s.privacy, blocked: [employer, ...s.privacy.blocked] } }
+        }),
       submit: () => set({ submittedAt: new Date().toISOString() }),
       loadSample: (profile, hoursAgo) =>
         set({

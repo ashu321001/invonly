@@ -1,17 +1,11 @@
-"use client"
-
-import { toast } from "sonner"
+import Link from "next/link"
 import { Button } from "@/components/ui/button"
 
-/** Member sign-in arrives with the member area; until then, say so politely. */
+/** Members go to their dashboard; anyone else sees the members-only notice there. */
 export function SignInButton() {
   return (
-    <Button
-      variant="ghost"
-      size="sm"
-      onClick={() => toast("Member sign-in opens with the member area. It’s coming soon.")}
-    >
-      Member sign in
+    <Button asChild variant="ghost" size="sm">
+      <Link href="/home">Sign in</Link>
     </Button>
   )
 }

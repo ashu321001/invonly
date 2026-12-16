@@ -2,10 +2,11 @@
 
 import Link from "next/link"
 import { CheckIcon, MinusIcon } from "lucide-react"
-import { AnonymousCard } from "@/components/brand/anonymous-card"
+import { ProfileCard } from "@/components/brand/profile-card"
+import { useJoinStore } from "@/lib/store/join"
 import { Switch } from "@/components/ui/switch"
 import { formatNotice, formatPayRange } from "@/lib/format"
-import { mismatchLabels, toAnonymousCard } from "@/lib/matching"
+import { mismatchLabels, toRecruiterCard } from "@/lib/matching"
 import { searchReach, type SearchResult } from "@/lib/member"
 import { useOnboardingStore } from "@/lib/store/onboarding"
 import { useReviewStore } from "@/lib/store/review"
@@ -16,7 +17,8 @@ export function CardView() {
   const profile = useOnboardingStore()
   const update = useOnboardingStore((s) => s.update)
   const verification = useReviewStore((s) => s.verification)
-  const card = toAnonymousCard({ id: "me", profile, verification: verification ?? undefined })
+  const name = useJoinStore((s) => s.account?.name) ?? ""
+  const card = toRecruiterCard({ id: "me", name, profile, verification: verification ?? undefined })
   const results = searchReach(
     { profile, searchable: profile.searchable, preferencesUpdatedAt: profile.preferencesUpdatedAt ?? now.toISOString() },
     now
@@ -28,13 +30,13 @@ export function CardView() {
     <div className="grid gap-12">
       <MemberHeading eyebrow="Your card" title="How recruiters see you.">
         <p>
-          This is all a recruiter sees in search. Your name, employer, college and CV are shared only when a verified
-          recruiter unlocks you.
+          This is exactly what a recruiter sees in search. Your email, phone number and CV stay locked until a
+          verified recruiter unlocks you, and you see every unlock.
         </p>
       </MemberHeading>
 
       <div className="grid gap-4">
-        <AnonymousCard card={card} className="shadow-card" />
+        <ProfileCard card={card} />
         <label className="flex items-start justify-between gap-4 rounded-card border border-line bg-paper px-5 py-4">
           <span>
             <span className="block text-[0.9375rem] font-medium">Show my pay band before unlock</span>

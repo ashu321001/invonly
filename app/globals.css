@@ -3,53 +3,93 @@
 @import "shadcn/tailwind.css";
 
 /*
- * InvOnly design tokens
- * ---------------------
- * Brand tokens (ivory, paper, bone, line, ink*, oxblood, sage, ochre) are the
- * source of truth. shadcn's semantic names (background, primary, muted...) are
- * mapped onto them below so every primitive picks up the brand automatically.
- * Light mode only in Phase 1.
+ * InvOnly design tokens: "dark premium"
+ * -------------------------------------
+ * A product app, not a brochure: near-black layered surfaces, one electric
+ * lime accent, Satoshi for everything, real depth and motion.
+ *
+ * Semantic tokens (bg, surface, elevated, fg*, accent...) are the source of
+ * truth. The older brand names (ivory, paper, bone, ink, oxblood, sage, ochre)
+ * are kept as aliases so every existing screen follows the new palette.
  */
 
 :root {
-  /* Brand palette */
-  --ivory: #f7f3ec;
-  --paper: #fbf9f5;
-  --bone: #ede6da;
-  --line: #e0d8cb;
-  --ink: #15171c;
-  --ink-soft: #3b3e45;
-  --ink-muted: #6e6b66;
-  --oxblood: #7a2e26;
-  --oxblood-deep: #5e221c;
-  --sage: #4f6b55;
-  --ochre: #8a6118;
+  /* Surfaces, darkest to lightest */
+  --bg: #08090c;
+  --surface: #0f1115;
+  --elevated: #161920;
+  --raised: #1e222b;
+  /* Text */
+  --fg: #f3f4f6;
+  --fg-soft: #b8bcc6;
+  --fg-muted: #7c828f;
+  /* Lines */
+  --hairline: rgb(255 255 255 / 0.07);
+  --hairline-strong: rgb(255 255 255 / 0.13);
+  /* The one accent */
+  --lime: #c8f25c;
+  --lime-deep: #a9d63c;
+  --on-lime: #0c1003;
+  /* Signals */
+  --positive: #6ee7a8;
+  --info: #7ab8ff;
+  --warn: #f5b84a;
+  --danger: #ff7a70;
+
+  /* Aliases for existing screens */
+  --ivory: var(--bg);
+  --paper: var(--surface);
+  --bone: var(--elevated);
+  --line: var(--hairline);
+  --ink: var(--fg);
+  --ink-soft: var(--fg-soft);
+  --ink-muted: var(--fg-muted);
+  --oxblood: var(--lime);
+  --oxblood-deep: var(--lime-deep);
+  --sage: var(--positive);
+  --ochre: var(--warn);
 
   /* shadcn semantic mapping */
-  --background: var(--ivory);
-  --foreground: var(--ink);
-  --card: var(--paper);
-  --card-foreground: var(--ink);
-  --popover: var(--paper);
-  --popover-foreground: var(--ink);
-  --primary: var(--ink);
-  --primary-foreground: var(--ivory);
-  --secondary: var(--bone);
-  --secondary-foreground: var(--ink);
-  --muted: var(--bone);
-  --muted-foreground: var(--ink-muted);
-  /* shadcn "accent" is the hover/highlight surface, not our brand accent */
-  --accent: var(--bone);
-  --accent-foreground: var(--ink);
-  --destructive: #9b3b2b;
-  --border: var(--line);
-  --input: #d6cdbf;
-  --ring: var(--oxblood);
-  --radius: 0.875rem;
+  --background: var(--bg);
+  --foreground: var(--fg);
+  --card: var(--surface);
+  --card-foreground: var(--fg);
+  --popover: var(--elevated);
+  --popover-foreground: var(--fg);
+  --primary: var(--lime);
+  --primary-foreground: var(--on-lime);
+  --secondary: var(--elevated);
+  --secondary-foreground: var(--fg);
+  --muted: var(--elevated);
+  --muted-foreground: var(--fg-muted);
+  --accent: var(--raised);
+  --accent-foreground: var(--fg);
+  --destructive: var(--danger);
+  --border: var(--hairline);
+  --input: var(--hairline-strong);
+  --ring: var(--lime);
+  --radius: 0.75rem;
 }
 
 @theme inline {
-  /* Brand colours -> bg-ivory, text-ink-muted, border-line, bg-oxblood ... */
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-elevated: var(--elevated);
+  --color-raised: var(--raised);
+  --color-fg: var(--fg);
+  --color-fg-soft: var(--fg-soft);
+  --color-fg-muted: var(--fg-muted);
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-lime: var(--lime);
+  --color-lime-deep: var(--lime-deep);
+  --color-on-lime: var(--on-lime);
+  --color-positive: var(--positive);
+  --color-info: var(--info);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+
+  /* Aliases */
   --color-ivory: var(--ivory);
   --color-paper: var(--paper);
   --color-bone: var(--bone);
@@ -82,33 +122,33 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* Type families (set by next/font in app/layout.tsx) */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-newsreader), ui-serif, Georgia, serif;
+  /* Type: Satoshi throughout, Geist Mono for codes and figures in tables */
+  --font-sans: var(--font-satoshi), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-satoshi), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-display);
+  --font-mono: var(--font-mono-geist), ui-monospace, monospace;
 
-  /* Type scale: fluid from 375px to 1280px, so one class works everywhere */
-  --text-display: clamp(2.5rem, 1.98rem + 2.21vw, 3.75rem);
-  --text-display--line-height: 1.05;
-  --text-display--letter-spacing: -0.02em;
-  --text-h1: clamp(2rem, 1.69rem + 1.33vw, 2.75rem);
-  --text-h1--line-height: 1.1;
-  --text-h1--letter-spacing: -0.015em;
-  --text-h2: clamp(1.5rem, 1.34rem + 0.66vw, 1.875rem);
-  --text-h2--line-height: 1.2;
-  --text-h2--letter-spacing: -0.01em;
-  --text-h3: 1.25rem;
+  --text-display: clamp(2.6rem, 1.95rem + 2.8vw, 4.25rem);
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.045em;
+  --text-h1: clamp(2rem, 1.62rem + 1.6vw, 3rem);
+  --text-h1--line-height: 1.05;
+  --text-h1--letter-spacing: -0.035em;
+  --text-h2: clamp(1.5rem, 1.33rem + 0.7vw, 1.95rem);
+  --text-h2--line-height: 1.15;
+  --text-h2--letter-spacing: -0.025em;
+  --text-h3: 1.1875rem;
   --text-h3--line-height: 1.3;
-  --text-lede: clamp(1.0625rem, 1rem + 0.27vw, 1.25rem);
+  --text-h3--letter-spacing: -0.015em;
+  --text-lede: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
   --text-lede--line-height: 1.55;
   --text-eyebrow: 0.75rem;
-  --text-eyebrow--line-height: 1.45;
-  --text-eyebrow--letter-spacing: 0.14em;
+  --text-eyebrow--line-height: 1.4;
+  --text-eyebrow--letter-spacing: 0.02em;
 
-  /* Radii */
-  --radius-input: 8px;
-  --radius-card: 14px;
-  --radius-member: 20px;
+  --radius-input: 10px;
+  --radius-card: 16px;
+  --radius-member: 22px;
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -117,20 +157,24 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
 
-  /* One soft shadow, only for things that float */
-  --shadow-float: 0 1px 2px rgb(21 23 28 / 0.04), 0 12px 32px -8px rgb(21 23 28 / 0.12);
-  --shadow-card: 0 1px 1px rgb(21 23 28 / 0.03), 0 30px 60px -20px rgb(21 23 28 / 0.45);
+  /* Depth: a lit top edge plus a deep, soft drop */
+  --shadow-float: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 16px 40px -12px rgb(0 0 0 / 0.7);
+  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 1px 2px rgb(0 0 0 / 0.4), 0 24px 60px -24px rgb(0 0 0 / 0.8);
+  --shadow-glow: 0 0 0 1px rgb(200 242 92 / 0.35), 0 8px 32px -6px rgb(200 242 92 / 0.35);
 
-  /* Motion */
   --ease-club: cubic-bezier(0.22, 1, 0.36, 1);
   --default-transition-timing-function: var(--ease-club);
   --default-transition-duration: 200ms;
 
-  /* Layout widths */
   --container-prose: 40rem;
-  --container-page: 70rem;
-}
+  --container-page: 76rem;
 
+  --animate-marquee: marquee 40s linear infinite;
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+}
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -144,7 +188,8 @@
     @apply bg-background text-foreground antialiased;
   }
   ::selection {
-    background: color-mix(in oklab, var(--oxblood) 18%, transparent);
+    background: color-mix(in oklab, var(--lime) 30%, transparent);
+    color: var(--fg);
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
@@ -160,8 +205,23 @@
 
 @utility font-display {
   font-family: var(--font-display);
-  font-optical-sizing: auto;
-  font-weight: 400;
+  font-weight: 700;
+}
+
+/* A raised panel: surface colour, hairline, lit top edge */
+@utility panel {
+  background-color: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* Faint grid behind hero areas */
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
 }
 
 /* Page gutters: generous on phones, roomier on desktop */

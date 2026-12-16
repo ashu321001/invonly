@@ -4,23 +4,23 @@ import { cn } from "@/lib/utils"
 import { Slot } from "radix-ui"
 
 /**
- * InvOnly button. Pill-shaped, 44px tall by default (thumb-friendly).
- * - default: ink, the everyday primary action
- * - accent:  oxblood, reserved for the one decisive action on a screen
- * - outline / ghost / link: quieter actions
+ * InvOnly button. 44px tall by default (thumb-friendly).
+ * - default: lime, the primary action, with a soft glow on hover
+ * - accent:  the same lime, for the one decisive action on a screen
+ * - outline / secondary / ghost / link: quieter actions on dark surfaces
  */
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-transparent text-[0.9375rem] font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow,transform] duration-200 ease-club outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/25 active:not-aria-[haspopup]:scale-[0.98] disabled:pointer-events-none disabled:opacity-40 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center gap-2 rounded-[10px] border border-transparent text-[0.9375rem] font-semibold tracking-[-0.01em] whitespace-nowrap transition-[background-color,border-color,color,box-shadow,transform] duration-200 ease-club outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/40 active:not-aria-[haspopup]:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-ink text-ivory hover:bg-ink-soft",
-        accent: "bg-oxblood text-ivory hover:bg-oxblood-deep",
-        outline: "border-ink/20 bg-transparent text-ink hover:border-ink/40 hover:bg-bone/60",
-        secondary: "bg-bone text-ink hover:bg-[color-mix(in_oklab,var(--bone),var(--ink)_6%)]",
-        ghost: "text-ink hover:bg-bone/70",
+        default: "bg-lime text-on-lime shadow-[inset_0_1px_0_rgb(255_255_255/0.35)] hover:bg-[#d4f877] hover:shadow-glow",
+        accent: "bg-lime text-on-lime shadow-[inset_0_1px_0_rgb(255_255_255/0.35)] hover:bg-[#d4f877] hover:shadow-glow",
+        outline: "border-hairline-strong bg-white/[0.02] text-fg hover:border-white/25 hover:bg-white/[0.06]",
+        secondary: "border-hairline bg-elevated text-fg shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] hover:bg-raised",
+        ghost: "text-fg-soft hover:bg-white/[0.06] hover:text-fg",
         destructive: "bg-destructive/10 text-destructive hover:bg-destructive/15",
-        link: "h-auto rounded-none px-0 text-ink underline decoration-ink/25 underline-offset-4 hover:decoration-ink",
+        link: "h-auto rounded-none px-0 text-fg underline decoration-white/25 underline-offset-4 hover:decoration-lime",
       },
       size: {
         default: "h-11 px-6",

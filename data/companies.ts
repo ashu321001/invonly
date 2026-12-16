@@ -9,8 +9,8 @@ export const companies = [
 ]
 
 /**
- * How a candidate's current employer is described on their anonymous card:
- * sector and stage, never the name.
+ * A short note on a candidate's current employer for their recruiter card:
+ * sector and stage, shown next to the name.
  */
 const employerDescriptors: Record<string, string> = {
   Amazon: "Big tech · India centre",

@@ -85,7 +85,7 @@ export function PrivacySettingsView() {
       <Group title="Blocked companies">
         <Field
           label="Companies that can never see you"
-          hint="Not in search, not anonymously, not ever. Block your current employer and anyone in its group."
+          hint="They never see you in search. Your current employer is blocked for you; add anyone in its group too."
         >
           {(p) => (
             <TagPicker

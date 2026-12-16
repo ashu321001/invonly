@@ -101,7 +101,7 @@ export function CvReportView() {
               key={k.keyword}
               className={
                 k.have
-                  ? "inline-flex items-center gap-1.5 rounded-full bg-ink px-3 py-1.5 text-sm text-ivory"
+                  ? "inline-flex items-center gap-1.5 rounded-full border border-lime/40 bg-lime/10 px-3 py-1.5 text-sm text-lime"
                   : "inline-flex items-center gap-1.5 rounded-full border border-dashed border-ink/25 px-3 py-1.5 text-sm text-ink-muted"
               }
             >

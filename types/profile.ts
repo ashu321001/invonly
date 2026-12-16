@@ -61,10 +61,10 @@ export type Education = {
 }
 
 export type Privacy = {
-  /** Company names. Blocked companies never see the candidate, even anonymously. */
+  /** Company names. Blocked companies never see the candidate in search. */
   blocked: string[]
   /**
-   * Show the expected pay band on the anonymous card before unlock.
+   * Show the expected pay band on the recruiter card before unlock.
    * Recruiters can always filter by budget; exact current pay is never shown.
    */
   showPayBand: boolean

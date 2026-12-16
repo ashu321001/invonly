@@ -7,6 +7,7 @@ import { Eyebrow } from "@/components/brand/eyebrow"
 import { Button } from "@/components/ui/button"
 import { prevStep, stepHref, STEPS, type StepId } from "@/lib/onboarding/steps"
 import { useOnboardingStore } from "@/lib/store/onboarding"
+import { useEmbedded } from "./embedded"
 
 /** Heading block at the top of each onboarding screen. */
 export function StepIntro({
@@ -19,6 +20,15 @@ export function StepIntro({
   children?: React.ReactNode
 }) {
   const index = STEPS.findIndex((s) => s.id === step)
+  const embedded = useEmbedded()
+  if (embedded) {
+    return (
+      <header className="mb-8">
+        <h2 className="font-display text-h2">{title}</h2>
+        {children && <div className="mt-2 text-[0.9375rem] leading-relaxed text-fg-soft">{children}</div>}
+      </header>
+    )
+  }
   return (
     <header className="mb-10">
       <Eyebrow className="hidden lg:flex">
@@ -47,12 +57,26 @@ export function StepFooter({
   extra?: React.ReactNode
 }) {
   const router = useRouter()
+  const embedded = useEmbedded()
   const returnTo = useOnboardingStore((s) => s.returnTo)
   const setReturnTo = useOnboardingStore((s) => s.setReturnTo)
   const prev = prevStep(step)
   // Editing one section from the member profile
   const label = returnTo ? "Save changes" : continueLabel
   const tone = returnTo ? "default" : variant
+  if (embedded) {
+    return (
+      <div className="sticky bottom-0 z-20 -mx-6 mt-10 flex items-center justify-end gap-2 border-t border-hairline bg-elevated/95 px-6 py-4 backdrop-blur-md">
+        <Button variant="ghost" onClick={embedded.onCancel}>
+          Cancel
+        </Button>
+        <Button onClick={onContinue} disabled={pending} className="min-w-32">
+          {pending ? <Loader2Icon className="animate-spin" /> : null}
+          Save changes
+        </Button>
+      </div>
+    )
+  }
   return (
     <div className="sticky bottom-0 z-20 -mx-5 mt-12 border-t border-line bg-ivory/90 px-5 py-4 backdrop-blur-md md:static md:mx-0 md:border-0 md:bg-transparent md:px-0 md:py-0 md:backdrop-blur-none">
       <div className="flex items-center justify-between gap-3">

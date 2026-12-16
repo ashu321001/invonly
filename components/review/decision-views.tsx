@@ -59,7 +59,8 @@ export function AcceptedView() {
 
   return (
     <div className="grid gap-14">
-      <div className="flex justify-center rounded-member bg-bone/50 px-3 py-12 sm:px-6 sm:py-16">
+      <div className="relative flex justify-center overflow-hidden rounded-member border border-hairline bg-surface bg-grid px-4 py-12 sm:px-6 sm:py-16">
+        <div aria-hidden className="pointer-events-none absolute top-1/2 left-1/2 size-[28rem] -translate-1/2 rounded-full bg-lime/15 blur-[90px]" />
         <MembershipCard
           name={d.name || "InvOnly member"}
           memberNo={d.memberNo ?? 128}

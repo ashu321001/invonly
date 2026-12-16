@@ -8,7 +8,7 @@ import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ArrowRightIcon, BanIcon, FlagIcon } from "lucide-react"
-import { AnonymousCard } from "@/components/brand/anonymous-card"
+import { ProfileCard } from "@/components/brand/profile-card"
 import { sampleCards } from "@/data/sample-candidates"
 import { ChoiceDemo, FormDemo, MembershipCardDemo, MotionDemo, OverlayDemo } from "./_components/demos"
 
@@ -129,8 +129,8 @@ export default function DesignPage() {
           <div>
             <p className="mb-2 text-xs text-ink-muted">Body · 16px</p>
             <p className="max-w-prose leading-relaxed text-ink-soft">
-              Recruiters see an anonymous card first: your title, skills, notice and cities. Your
-              name and employer are shared only when a verified recruiter unlocks you, and you see
+              Recruiters see your profile card: role, skills, notice and cities. Your
+              email and phone stay locked until a verified recruiter unlocks you, and you see
               every one who does.
             </p>
           </div>
@@ -219,7 +219,7 @@ export default function DesignPage() {
 
       <Section id="surfaces" eyebrow="09 · Surfaces" title="Cards and tabs" note="Hairlines instead of shadows. Shadows are only for things that float.">
         <div className="grid gap-8">
-          <AnonymousCard card={sampleCards[0]} />
+          <ProfileCard card={sampleCards[0]} />
 
           <Tabs defaultValue="active">
             <TabsList>

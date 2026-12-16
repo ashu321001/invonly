@@ -59,7 +59,7 @@ export function PreviewControls({ area = "review" }: { area?: "review" | "member
           variant="outline"
           className={cn(
             "fixed left-4 z-40 bg-paper/95 shadow-float backdrop-blur",
-            area === "member" ? "bottom-20 md:bottom-4" : "bottom-4"
+            area === "member" ? "bottom-24 lg:right-6 lg:bottom-6 lg:left-auto" : "bottom-4"
           )}
           aria-label="Preview controls"
         >

@@ -80,7 +80,7 @@ export type Unlock = {
   credits: number
 }
 
-/** An anonymous card shown in a recruiter's search results. */
+/** A candidate card shown in a recruiter's search results (counted, never named to the candidate). */
 export type ProfileView = {
   id: string
   candidateId: string

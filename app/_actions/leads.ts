@@ -4,6 +4,7 @@ import { getSupabase } from "@/lib/supabase/server"
 import { mode } from "@/lib/server/env"
 import { currentAccount } from "@/lib/server/auth"
 import { notifyAdmins, sendEmail } from "@/lib/server/email"
+import { logError } from "@/lib/server/alert"
 import {
   candidateLeadSchema,
   profileSyncSchema,
@@ -31,7 +32,8 @@ const now = () => new Date().toISOString()
 
 function fail(where: string, error: { message?: string } | null | undefined): Result {
   // Message only: never log the person's details
-  console.error(`[leads] ${where}: ${error?.message ?? "invalid input"}`)
+  if (error?.message) logError("saving", `${where}: ${error.message}`)
+  else console.error(`[leads] ${where}: invalid input`)
   return { ok: false }
 }
 

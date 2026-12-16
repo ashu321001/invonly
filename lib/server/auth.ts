@@ -2,6 +2,7 @@ import "server-only"
 import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto"
 import { cookies, headers } from "next/headers"
 import { getSupabase } from "@/lib/supabase/server"
+import { logError } from "./alert"
 import { sendEmail } from "./email"
 
 export const SESSION_COOKIE = "io_session"
@@ -76,13 +77,16 @@ export async function issueCode(
     expires_at: new Date(Date.now() + CODE_MINUTES * 60_000).toISOString(),
   })
   if (error) {
-    console.error(`[auth] issue: ${error.message}`)
+    logError("sign-in codes", `Couldn’t store a code: ${error.message}`)
     return { ok: false, error: "Something went wrong. Please try again." }
   }
 
   const t = emailText[purpose]
   const sent = await sendEmail(address, t.subject, { heading: t.heading, lines: [t.line], code })
-  if (!sent.ok) return { ok: false, error: "We couldn’t send the email. Check the address, or try again shortly." }
+  if (!sent.ok) {
+    logError("email", `A ${purpose} code email failed: ${sent.error}`)
+    return { ok: false, error: "We couldn’t send the email. Check the address, or try again shortly." }
+  }
   return { ok: true }
 }
 

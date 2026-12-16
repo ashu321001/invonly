@@ -2,6 +2,7 @@ import "server-only"
 import Anthropic from "@anthropic-ai/sdk"
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod"
 import { z } from "zod"
+import { logError } from "./alert"
 import { degrees } from "@/data/education"
 
 /**
@@ -40,8 +41,7 @@ async function structured<S extends z.ZodType>(
     }
     return (response.parsed_output as z.infer<S> | null) ?? null
   } catch (error) {
-    if (error instanceof Anthropic.APIError) console.error(`[ai] ${error.status}: ${error.message}`)
-    else console.error(`[ai] ${error instanceof Error ? error.message : "failed"}`)
+    logError("AI", error instanceof Anthropic.APIError ? `${error.status}: ${error.message}` : error instanceof Error ? error.message : "failed")
     return null
   }
 }

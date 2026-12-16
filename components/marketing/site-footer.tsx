@@ -37,7 +37,12 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-hairline">
-        <p className="mx-auto w-full max-w-page page-x py-5 text-xs text-fg-muted">© 2026 InvOnly</p>
+        <div className="mx-auto flex w-full max-w-page flex-wrap items-center gap-x-5 gap-y-2 page-x py-5 text-xs text-fg-muted">
+          <span>© 2026 InvOnly</span>
+          <Link href="/privacy" className="hover:text-fg">Privacy</Link>
+          <Link href="/terms" className="hover:text-fg">Terms</Link>
+          <a href="mailto:hello@invonly.in" className="hover:text-fg">hello@invonly.in</a>
+        </div>
       </div>
     </footer>
   )

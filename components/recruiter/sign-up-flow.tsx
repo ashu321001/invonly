@@ -404,7 +404,9 @@ export function RecruiterSignUp() {
                   />
                   <label htmlFor="agree" className="text-[0.9375rem] leading-relaxed text-fg-soft">
                     I agree to the recruiter rules: real roles only, no mass or copy-paste messages, and never ask a
-                    candidate for money. Candidates can report misuse.
+                    candidate for money. Candidates can report misuse. Full{" "}
+                    <a href="/terms" target="_blank" className="text-fg underline underline-offset-4">Terms</a> and{" "}
+                    <a href="/privacy" target="_blank" className="text-fg underline underline-offset-4">Privacy Policy</a>.
                   </label>
                 </div>
                 {errors.agree && <p className="pl-8 text-sm text-destructive">{errors.agree}</p>}

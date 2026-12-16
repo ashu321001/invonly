@@ -10,6 +10,7 @@ import { mismatchLabels, toRecruiterCard } from "@/lib/matching"
 import { searchReach, type SearchResult } from "@/lib/member"
 import { useOnboardingStore } from "@/lib/store/onboarding"
 import { useReviewStore } from "@/lib/store/review"
+import { useAccountStore } from "@/lib/store/account"
 import { MemberHeading, useMemberNow } from "./member-frame"
 
 export function CardView() {
@@ -18,6 +19,8 @@ export function CardView() {
   const update = useOnboardingStore((s) => s.update)
   const verification = useReviewStore((s) => s.verification)
   const name = useJoinStore((s) => s.account?.name) ?? ""
+  // Recruiter search isn't open to real members yet, so these are examples
+  const real = useAccountStore((s) => s.me?.mode === "live" && s.me.signedIn)
   const card = toRecruiterCard({ id: "me", name, profile, verification: verification ?? undefined })
   const results = searchReach(
     { profile, searchable: profile.searchable, preferencesUpdatedAt: profile.preferencesUpdatedAt ?? now.toISOString() },
@@ -59,8 +62,10 @@ export function CardView() {
             Searches you’d appear in <span className="text-ink-muted tabular-nums">· {appear.length}</span>
           </h2>
           <p className="mt-1 text-sm leading-relaxed text-ink-muted">
-            Live searches by verified recruiters this month. Both sides have to fit: you fit their search, and they fit
-            what you asked for.
+            {real
+              ? "Example searches, to show how matching works. Recruiter search opens soon. "
+              : "Live searches by verified recruiters this month. "}
+            Both sides have to fit: you fit their search, and they fit what you asked for.
           </p>
         </div>
         {appear.length ? (

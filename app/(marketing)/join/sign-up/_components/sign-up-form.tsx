@@ -265,8 +265,10 @@ function AccountForm() {
               )}
             />
             <Label htmlFor={ids.consent} className="block text-[0.9375rem] leading-relaxed font-normal text-ink-soft">
-              I agree to the Terms and Privacy Policy, and to InvOnly keeping my email and phone
-              number locked until a verified recruiter unlocks my profile.
+              I agree to the{" "}
+              <a href="/terms" target="_blank" className="text-fg underline underline-offset-4">Terms</a> and{" "}
+              <a href="/privacy" target="_blank" className="text-fg underline underline-offset-4">Privacy Policy</a>, and to
+              InvOnly keeping my email and phone number locked until a verified recruiter unlocks my profile.
             </Label>
           </div>
           {errors.consent && (

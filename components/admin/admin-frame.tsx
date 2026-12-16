@@ -25,6 +25,8 @@ function candidateHref(me: Me): string {
 const nav = [
   { href: "/admin", label: "Applications" },
   { href: "/admin/recruiters", label: "Recruiters" },
+  { href: "/admin/invites", label: "Invites" },
+  { href: "/admin/updates", label: "Updates" },
 ]
 
 export function AdminFrame({ children }: { children: React.ReactNode }) {
@@ -41,7 +43,7 @@ export function AdminFrame({ children }: { children: React.ReactNode }) {
             <span className="rounded-full border border-hairline-strong px-2 py-0.5 text-xs text-fg-muted">Admin</span>
           </Link>
           {me?.isAdmin && (
-            <nav aria-label="Admin" className="flex gap-1">
+            <nav aria-label="Admin" className="-mx-1 flex gap-1 overflow-x-auto px-1">
               {nav.map((n) => {
                 const on = n.href === "/admin" ? pathname === "/admin" || pathname.startsWith("/admin/candidates") : pathname.startsWith(n.href)
                 return (

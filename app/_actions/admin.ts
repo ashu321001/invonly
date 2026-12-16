@@ -5,6 +5,7 @@ import { getSupabase } from "@/lib/supabase/server"
 import { isAdminEmail, mode, siteUrl, aiEnabled } from "@/lib/server/env"
 import { currentAccount } from "@/lib/server/auth"
 import { sendEmail } from "@/lib/server/email"
+import { logError } from "@/lib/server/alert"
 import { reviewCandidate, type AiReview } from "@/lib/server/ai"
 
 /**
@@ -191,7 +192,7 @@ export async function adminDecideCandidate(input: z.input<typeof decisionSchema>
           lines: [note, "Sign in to see the details and what would help."],
           cta: { label: "Sign in", href: `${siteUrl()}/login` },
         })
-  if (!sent.ok) console.error("[admin] decision email failed")
+  if (!sent.ok) logError("decision email", "A decision was saved but its email didn’t send.")
   return { ok: true, memberNo }
 }
 

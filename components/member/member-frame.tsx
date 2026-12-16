@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { ArrowRightIcon, FileTextIcon, IdCardIcon, LayoutGridIcon, SettingsIcon, UserIcon, UsersIcon } from "lucide-react"
+import { ArrowRightIcon, FileTextIcon, GiftIcon, IdCardIcon, LayoutGridIcon, SettingsIcon, UserIcon, UsersIcon } from "lucide-react"
 import { Avatar } from "@/components/brand/profile-card"
 import { Wordmark } from "@/components/brand/wordmark"
 import { PreviewControls } from "@/components/review/preview-controls"
@@ -27,6 +27,7 @@ const nav = [
   { href: "/profile", label: "My profile", short: "Profile", icon: UserIcon },
   { href: "/card", label: "Recruiter view", short: "Card", icon: IdCardIcon },
   { href: "/cv-report", label: "CV report", short: "CV", icon: FileTextIcon, desktopOnly: true },
+  { href: "/invite", label: "Invite friends", short: "Invite", icon: GiftIcon, desktopOnly: true },
   { href: "/settings/privacy", label: "Privacy & settings", short: "Settings", icon: SettingsIcon, desktopOnly: true },
 ] as const
 
@@ -103,11 +104,18 @@ export function MemberFrame({ children }: { children: React.ReactNode }) {
               <Wordmark size="sm" />
             </Link>
             {show && (
-              <Button asChild variant="ghost" size="icon-sm" aria-label="Privacy and settings">
-                <Link href="/settings/privacy">
-                  <SettingsIcon />
-                </Link>
-              </Button>
+              <div className="flex items-center gap-1">
+                <Button asChild variant="ghost" size="icon-sm" aria-label="Invite friends">
+                  <Link href="/invite">
+                    <GiftIcon />
+                  </Link>
+                </Button>
+                <Button asChild variant="ghost" size="icon-sm" aria-label="Privacy and settings">
+                  <Link href="/settings/privacy">
+                    <SettingsIcon />
+                  </Link>
+                </Button>
+              </div>
             )}
           </div>
         </header>

@@ -7,8 +7,10 @@ import { accountFor, confirmCode, currentAccount, endSession, issueCode, startSe
 import { signedOut, type Me } from "@/lib/account/types"
 import { signupSchema, type SignupInput } from "@/lib/leads/schemas"
 import { checkVerificationEmail, isPersonalDomain, type Decision } from "@/lib/review"
+import { DISPOSABLE_MESSAGE, isDisposableEmail } from "@/lib/disposable"
 import { STEPS, stepHref } from "@/lib/onboarding/steps"
 import type { Company } from "@/types/recruiter"
+import { logError } from "@/lib/server/alert"
 import type { JobFunction } from "@/types/profile"
 
 /**
@@ -205,6 +207,7 @@ export async function requestSignInCode(email: string): Promise<{ ok: true; live
   if (mode() !== "live") return { ok: true, live: false }
   const parsed = emailSchema.safeParse(email)
   if (!parsed.success) return fail("Enter a valid email address.")
+  if (isDisposableEmail(parsed.data)) return fail(DISPOSABLE_MESSAGE)
   const sent = await issueCode(parsed.data, "signin")
   return sent.ok ? { ok: true, live: true } : sent
 }
@@ -230,6 +233,7 @@ export async function startCandidateSignup(input: SignupInput): Promise<{ ok: tr
   const parsed = signupSchema.safeParse(input)
   if (!parsed.success) return fail("Please check your details and try again.")
   if (parsed.data.website) return { ok: true, live: true } // spam trap: pretend, send nothing
+  if (isDisposableEmail(parsed.data.email)) return fail(DISPOSABLE_MESSAGE)
   const { website: _trap, ...details } = parsed.data
   void _trap
   const sent = await issueCode(details.email, "signin", { signup: details })
@@ -274,8 +278,13 @@ export async function completeCandidateSignup(
       source: v.source,
     })
   if (error) {
-    console.error(`[account] signup lead: ${error.message}`)
+    logError("sign-up", `Couldn’t save a new candidate: ${error.message}`)
     return fail("We couldn’t save your account. Please try again.")
+  }
+  // Count the invite and remember who referred them; an invalid code changes nothing
+  if (v.path === "invite" && v.inviteCode) {
+    const used = await getSupabase()!.rpc("use_invite_code", { p_code: v.inviteCode.toUpperCase(), p_lead: leadId })
+    if (used.error) logError("invites", `Couldn’t count an invite code: ${used.error.message}`)
   }
   return { ok: true, leadId, next: "/onboarding/cv" }
 }
@@ -345,7 +354,7 @@ export async function requestRecruiterCode(email: string): Promise<{ ok: true; l
   if (mode() !== "live") return { ok: true, live: false }
   const parsed = emailSchema.safeParse(email)
   if (!parsed.success) return fail("Enter a valid email address.")
-  if (isPersonalDomain(parsed.data.split("@")[1]?.toLowerCase() ?? "")) {
+  if (isDisposableEmail(parsed.data) || isPersonalDomain(parsed.data.split("@")[1]?.toLowerCase() ?? "")) {
     return fail("That’s a personal address. Use your company email, so we can verify the company.")
   }
   const sent = await issueCode(parsed.data, "signin", { recruiter: true })

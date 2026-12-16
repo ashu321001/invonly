@@ -3,6 +3,7 @@
 import { getSupabase } from "@/lib/supabase/server"
 import { mode } from "@/lib/server/env"
 import { currentAccount } from "@/lib/server/auth"
+import { logError } from "@/lib/server/alert"
 import { extractCv, reportCv, type CvExtract, type CvReport } from "@/lib/server/ai"
 
 const MAX_BYTES = 4 * 1024 * 1024
@@ -52,7 +53,7 @@ export async function uploadCv(
   const db = getSupabase()!
   const stored = await db.storage.from("cvs").upload(path, bytes, { contentType: isPdf ? PDF : DOCX, upsert: false })
   if (stored.error) {
-    console.error(`[cv] upload: ${stored.error.message}`)
+    logError("CV upload", `Storage refused a CV: ${stored.error.message}`)
     return { ok: false, error: "We couldn’t save your CV. Please try again." }
   }
 

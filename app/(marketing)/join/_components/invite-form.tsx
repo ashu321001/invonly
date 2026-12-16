@@ -12,6 +12,10 @@ import { DEMO_INVITE_CODE, findInvite, inviteCodeBody } from "@/data/invites"
 import { formatMonth } from "@/lib/format"
 import { transition } from "@/lib/motion"
 import { useJoinHydrated, useJoinStore } from "@/lib/store/join"
+import { checkInviteCode } from "@/app/_actions/invites"
+import type { Invite } from "@/types"
+
+const noop = () => () => {}
 
 type Status = { kind: "idle" } | { kind: "checking" } | { kind: "error"; message: string }
 
@@ -19,7 +23,14 @@ export function InviteForm() {
   const router = useRouter()
   const hydrated = useJoinHydrated()
   const { path, invite, acceptInvite, applyWithoutInvite } = useJoinStore()
-  const [code, setCode] = React.useState("")
+  // A shared link like /join?code=IO-AB12 fills in the code until they type
+  const shared = React.useSyncExternalStore(
+    noop,
+    () => inviteCodeBody(new URLSearchParams(window.location.search).get("code") ?? ""),
+    () => ""
+  )
+  const [typed, setCode] = React.useState<string | null>(null)
+  const code = typed ?? shared
   const [status, setStatus] = React.useState<Status>({ kind: "idle" })
   const [editing, setEditing] = React.useState(false)
   const inputId = React.useId()
@@ -34,8 +45,14 @@ export function InviteForm() {
       return
     }
     setStatus({ kind: "checking" })
-    await new Promise((r) => setTimeout(r, 700)) // simulated check
-    const found = findInvite(`IO-${code}`)
+    const res = await checkInviteCode(`IO-${code}`).catch(() => null)
+    let found: Invite | undefined
+    if (res?.ok && res.live) {
+      found = res.status === "unknown" || !res.inviter ? undefined : { code: `IO-${code}`, status: res.status, inviter: res.inviter }
+    } else {
+      await new Promise((r) => setTimeout(r, 500)) // demo codes, checked in the browser
+      found = findInvite(`IO-${code}`)
+    }
     if (!found) {
       setStatus({
         kind: "error",

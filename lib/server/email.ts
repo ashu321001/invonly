@@ -32,7 +32,8 @@ export async function notifyAdmins(subject: string, lines: string[], path: strin
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!)
 
-function render(b: { heading: string; lines: string[]; code?: string; cta?: { label: string; href: string } }) {
+function render(b: { heading: string; lines: string[]; code?: string; cta?: { label: string; href: string }; footer?: string }) {
+  const unsub = b.footer ? ` <a href="${esc(b.footer)}" style="color:#71717a">Unsubscribe from updates</a>` : ""
   return `<!doctype html><html><body style="margin:0;background:#0b0c0e;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#15171b;border:1px solid #26292f;border-radius:16px;padding:32px">
@@ -41,10 +42,49 @@ function render(b: { heading: string; lines: string[]; code?: string; cta?: { la
 ${b.lines.map((l) => `<tr><td style="padding-top:12px;color:#a1a1aa;font-size:15px;line-height:1.6">${esc(l)}</td></tr>`).join("")}
 ${b.code ? `<tr><td style="padding-top:24px"><div style="display:inline-block;background:#0b0c0e;border:1px solid #26292f;border-radius:12px;padding:14px 22px;color:#f4f4f5;font-size:30px;font-weight:700;letter-spacing:.3em;font-family:ui-monospace,Menlo,monospace">${esc(b.code)}</div></td></tr>` : ""}
 ${b.cta ? `<tr><td style="padding-top:24px"><a href="${esc(b.cta.href)}" style="display:inline-block;background:#d4ff3f;color:#0b0c0e;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:10px">${esc(b.cta.label)}</a></td></tr>` : ""}
-<tr><td style="padding-top:28px;color:#52525b;font-size:12px;line-height:1.5">The premium candidate portal. We never charge candidates.</td></tr>
+<tr><td style="padding-top:28px;color:#52525b;font-size:12px;line-height:1.5">The premium candidate portal. We never charge candidates.${unsub}</td></tr>
 </table></td></tr></table></body></html>`
 }
 
 function renderText(b: { heading: string; lines: string[]; code?: string; cta?: { label: string; href: string } }) {
   return [b.heading, "", ...b.lines, b.code ? `\nYour code: ${b.code}` : "", b.cta ? `\n${b.cta.label}: ${b.cta.href}` : ""].join("\n")
+}
+
+type BatchMessage = {
+  to: string
+  subject: string
+  body: { heading: string; lines: string[]; cta?: { label: string; href: string } }
+  unsubscribeUrl: string
+}
+
+/** Send many personal emails, 100 per request, each with its own unsubscribe link */
+export async function sendBatch(messages: BatchMessage[]): Promise<{ sent: number; failed: number }> {
+  const r = resend()
+  if (!r) return { sent: 0, failed: messages.length }
+  let sent = 0
+  let failed = 0
+  for (let i = 0; i < messages.length; i += 100) {
+    const chunk = messages.slice(i, i + 100)
+    const { error } = await r.batch.send(
+      chunk.map((m) => {
+        const body = { ...m.body, lines: [...m.body.lines], footer: m.unsubscribeUrl }
+        return {
+          from: FROM(),
+          to: m.to,
+          subject: m.subject,
+          html: render(body),
+          text: `${renderText(body)}\n\nUnsubscribe from updates: ${m.unsubscribeUrl}`,
+          headers: {
+            "List-Unsubscribe": `<${m.unsubscribeUrl}>`,
+            "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+          },
+        }
+      })
+    )
+    if (error) {
+      console.error(`[email] batch: ${error.message}`)
+      failed += chunk.length
+    } else sent += chunk.length
+  }
+  return { sent, failed }
 }

@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { ArrowUpRightIcon, CheckCircle2Icon, ChevronRightIcon, SearchIcon, UnlockIcon } from "lucide-react"
+import { ArrowUpRightIcon, CheckCircle2Icon, ChevronRightIcon, GiftIcon, SearchIcon, UnlockIcon } from "lucide-react"
 import { toast } from "sonner"
 import { ProfileCard } from "@/components/brand/profile-card"
 import { Badge } from "@/components/ui/badge"
@@ -13,6 +13,7 @@ import { completeness } from "@/lib/review"
 import { useJoinStore } from "@/lib/store/join"
 import { useOnboardingStore } from "@/lib/store/onboarding"
 import { useReviewStore } from "@/lib/store/review"
+import { useAccountStore } from "@/lib/store/account"
 import { cn } from "@/lib/utils"
 import { Bars, CompanyLogo, CountUp, Ring, Tile } from "./dash-parts"
 import { PreferencesCheck } from "./preferences-check"
@@ -33,6 +34,7 @@ export function HomeView() {
   const name = useJoinStore((s) => s.account?.name)?.trim() || "Member"
   const first = name.split(/\s+/)[0]
 
+  const real = useAccountStore((s) => s.me?.mode === "live" && s.me.signedIn)
   const freshness = preferenceFreshness(preferencesUpdatedAt, now)
   const cv = cvReport(profile)
   const strength = completeness(profile, verification).score
@@ -85,7 +87,7 @@ export function HomeView() {
           </span>
           <span className="text-sm">
             <span className="block font-semibold">{visible ? "Visible to recruiters" : "Hidden from search"}</span>
-            <span className="block text-xs text-fg-muted">{visible ? `In ${reach} live ${reach === 1 ? "search" : "searches"}` : "Turn on to be found"}</span>
+            <span className="block text-xs text-fg-muted">{!visible ? "Turn on to be found" : real ? "Recruiter search opens soon" : `In ${reach} live ${reach === 1 ? "search" : "searches"}`}</span>
           </span>
           <Switch checked={searchable} onCheckedChange={toggleVisible} aria-label="Visible to recruiters" className="ml-auto sm:ml-2" />
         </label>
@@ -215,6 +217,20 @@ export function HomeView() {
           </Link>
         </Tile>
       </div>
+
+      <Link
+        href="/invite"
+        className="panel group flex items-center gap-4 rounded-2xl p-5 outline-none hover:border-lime/40 focus-visible:ring-3 focus-visible:ring-ring/30"
+      >
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-lime/10 text-lime">
+          <GiftIcon aria-hidden className="size-5" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">Invite friends</span>
+          <span className="block text-sm text-fg-muted">You have 3 invites for people you’d vouch for. They skip the queue.</span>
+        </span>
+        <ChevronRightIcon aria-hidden className="size-4 text-fg-muted transition-transform group-hover:translate-x-0.5" />
+      </Link>
     </div>
   )
 }

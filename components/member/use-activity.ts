@@ -4,6 +4,7 @@ import * as React from "react"
 import { ME, sampleActivity } from "@/data/activity"
 import { activityStats, unlockRows } from "@/lib/member"
 import { useMemberStore } from "@/lib/store/member"
+import { useAccountStore } from "@/lib/store/account"
 import { ME_RECRUITER, useRecruiterStore } from "@/lib/store/recruiter"
 import type { Recruiter } from "@/types/recruiter"
 import { useMemberNow } from "./member-frame"
@@ -14,7 +15,9 @@ import { useMemberNow } from "./member-frame"
  */
 export function useActivity() {
   const now = useMemberNow()
-  const empty = useMemberStore((s) => s.demoNoActivity)
+  // Real, signed-in members see only real activity; samples are for the demo
+  const real = useAccountStore((s) => s.me?.mode === "live" && s.me.signedIn)
+  const empty = useMemberStore((s) => s.demoNoActivity) || real
   const r = useRecruiterStore()
   return React.useMemo(() => {
     const sample = empty ? { unlocks: [], views: [] } : sampleActivity(now)

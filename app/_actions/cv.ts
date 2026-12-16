@@ -49,6 +49,10 @@ export async function uploadCv(
   if (!isPdf && !isDocx) return { ok: false, error: "Upload a PDF or Word (.docx) file." }
 
   const bytes = Buffer.from(await file.arrayBuffer())
+  // Check the content, not just the name: PDFs start with %PDF-, .docx files are zip archives
+  const realPdf = bytes.subarray(0, 5).toString("latin1") === "%PDF-"
+  const realDocx = bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04
+  if (isPdf ? !realPdf : !realDocx) return { ok: false, error: "That file doesn’t look like a real PDF or Word document." }
   const path = `${lead.id}/${Date.now()}.${isPdf ? "pdf" : "docx"}`
   const db = getSupabase()!
   const stored = await db.storage.from("cvs").upload(path, bytes, { contentType: isPdf ? PDF : DOCX, upsert: false })

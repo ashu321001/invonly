@@ -38,11 +38,22 @@ function fail(where: string, error: { message?: string } | null | undefined): Re
   return { ok: false }
 }
 
-/** May the current visitor change this lead? */
+/** A refused request (not a server problem): log it, but don't alert the admins */
+function deny(where: string, why: string): Result {
+  console.warn(`[leads] ${where}: refused (${why})`)
+  return { ok: false }
+}
+
+/**
+ * May the current visitor change this lead? With sign-in on, only the
+ * signed-in owner, and the lead must already exist (it is created when the
+ * emailed code is confirmed). Without sign-in, unclaimed leads are open.
+ */
 async function canWrite(leadId: string): Promise<boolean> {
   const db = getSupabase()!
   const { data } = await db.from("candidate_leads").select("account_id").eq("id", leadId).maybeSingle()
-  if (!data?.account_id) return true // no account yet (sign-in off, or an older lead)
+  if (mode() === "live" && !data?.account_id) return false
+  if (!data?.account_id) return true // sign-in off: no accounts yet
   const account = await currentAccount()
   return account?.id === data.account_id
 }
@@ -71,7 +82,7 @@ export async function recordCandidateLead(input: CandidateLeadInput): Promise<Re
   if (!parsed.success) return fail("candidate", null)
   const v = parsed.data
   if (v.website) return { ok: true } // a bot: pretend it worked, save nothing
-  if (!(await canWrite(v.leadId))) return fail("candidate", { message: "not allowed" })
+  if (!(await canWrite(v.leadId))) return deny("candidate", "not allowed")
 
   const { error } = await db.from("candidate_leads").upsert(leadRow(v.leadId, v))
   return error ? fail("candidate", error) : { ok: true }
@@ -83,11 +94,12 @@ export async function syncCandidateProfile(input: ProfileSyncInput, submitted = 
   const parsed = profileSyncSchema.safeParse(input)
   if (!parsed.success) return fail("profile", null)
   const v = parsed.data
-  if (JSON.stringify(v.profile).length > MAX_PROFILE_BYTES) return fail("profile", { message: "too large" })
-  if (!(await canWrite(v.leadId))) return fail("profile", { message: "not allowed" })
+  if (JSON.stringify(v.profile).length > MAX_PROFILE_BYTES) return deny("profile", "too large")
+  if (!(await canWrite(v.leadId))) return deny("profile", "not allowed")
 
-  // If the first save never landed, rebuild the lead from what the browser kept
-  if (v.lead?.name && v.lead.email) {
+  // If the first save never landed, rebuild the lead from what the browser kept.
+  // Not with sign-in on: there, leads only come from a confirmed email code.
+  if (mode() !== "live" && v.lead?.name && v.lead.email) {
     const repaired = await db
       .from("candidate_leads")
       .upsert(leadRow(v.leadId, { ...v.lead, name: v.lead.name, email: v.lead.email }), { onConflict: "id", ignoreDuplicates: true })
@@ -156,7 +168,7 @@ export async function markCandidateVerified(input: VerifiedInput): Promise<Resul
   const parsed = verifiedSchema.safeParse(input)
   if (!parsed.success) return fail("verified", null)
   const v = parsed.data
-  if (!(await canWrite(v.leadId))) return fail("verified", { message: "not allowed" })
+  if (!(await canWrite(v.leadId))) return deny("verified", "not allowed")
   const { data, error } = await db
     .from("candidate_leads")
     .update({
@@ -182,8 +194,11 @@ export async function recordRecruiterLead(input: RecruiterLeadInput): Promise<Re
   let accountId: string | null = null
   if (mode() === "live") {
     const account = await currentAccount()
-    if (!account || account.email !== v.workEmail.toLowerCase()) return fail("recruiter", { message: "not signed in" })
+    if (!account || account.email !== v.workEmail.toLowerCase()) return deny("recruiter", "not signed in")
     accountId = account.id
+    // Never overwrite someone else's record
+    const existing = await db.from("recruiter_leads").select("account_id").eq("id", v.leadId).maybeSingle()
+    if (existing.data && existing.data.account_id !== accountId) return deny("recruiter", "not allowed")
   }
 
   const { error } = await db.from("recruiter_leads").upsert({

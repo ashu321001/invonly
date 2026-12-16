@@ -42,18 +42,14 @@ export async function checkInviteCode(raw: string): Promise<InviteCheck | Fail> 
   if (!data.owner_lead_id) {
     return { ok: true, live: true, status, inviter: { name: "The InvOnly team", role: "Membership", memberSince: data.created_at } }
   }
-  const [lead, profile] = await Promise.all([
-    db.from("candidate_leads").select("name, decided_at").eq("id", data.owner_lead_id).maybeSingle(),
-    db.from("candidate_profiles").select("profile").eq("lead_id", data.owner_lead_id).maybeSingle(),
-  ])
-  // Only the first name and title: the person joining learns no more than that
+  const lead = await db.from("candidate_leads").select("name, decided_at").eq("id", data.owner_lead_id).maybeSingle()
+  // Only the first name: guessing codes can't reveal more than that about a member
   const first = (lead.data?.name ?? "A member").split(/\s+/)[0]
-  const employment = (profile.data?.profile as { employment?: { title?: string } } | null)?.employment
   return {
     ok: true,
     live: true,
     status,
-    inviter: { name: first, role: employment?.title || "InvOnly member", memberSince: lead.data?.decided_at ?? data.created_at },
+    inviter: { name: first, role: "InvOnly member", memberSince: lead.data?.decided_at ?? data.created_at },
   }
 }
 

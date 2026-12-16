@@ -114,13 +114,36 @@ export async function confirmCode(
   }
   if (data.attempts >= MAX_ATTEMPTS) return { ok: false, error: "Too many tries. Ask for a new code." }
 
+  // Count this try before checking it, in one step: the update only lands if
+  // no other try got there first, so parallel guesses can't skip the limit.
+  const claimed = await db
+    .from("auth_codes")
+    .update({ attempts: data.attempts + 1 })
+    .eq("id", data.id)
+    .eq("attempts", data.attempts)
+    .is("consumed_at", null)
+    .select("id")
+  if (claimed.error || !claimed.data?.length) return { ok: false, error: "Please wait a moment and try again." }
+
   const expected = Buffer.from(data.code_hash, "hex")
   const given = Buffer.from(hash(`${address}:${purpose}:${code.trim()}`), "hex")
   if (expected.length !== given.length || !timingSafeEqual(expected, given)) {
-    await db.from("auth_codes").update({ attempts: data.attempts + 1 }).eq("id", data.id)
-    return { ok: false, error: "That code doesn’t match. Check the latest email and try again." }
+    return {
+      ok: false,
+      error:
+        data.attempts + 1 >= MAX_ATTEMPTS
+          ? "Too many tries. Ask for a new code."
+          : "That code doesn’t match. Check the latest email and try again.",
+    }
   }
-  await db.from("auth_codes").update({ consumed_at: new Date().toISOString() }).eq("id", data.id)
+  // Use it up; if two correct tries race, only one wins
+  const used = await db
+    .from("auth_codes")
+    .update({ consumed_at: new Date().toISOString() })
+    .eq("id", data.id)
+    .is("consumed_at", null)
+    .select("id")
+  if (used.error || !used.data?.length) return { ok: false, error: "That code has already been used. Ask for a new one." }
   return { ok: true, payload: (data.payload ?? {}) as Record<string, unknown> }
 }
 

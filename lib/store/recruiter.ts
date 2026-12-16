@@ -217,6 +217,7 @@ export const useRecruiterStore = create<RecruiterState>()(
       skipHydration: true,
       partialize: (s) => ({
         account: s.account,
+        leadId: s.leadId,
         company: s.company,
         verification: s.verification,
         submittedAt: s.submittedAt,

@@ -62,3 +62,8 @@ alter table public.candidate_leads    enable row level security;
 alter table public.candidate_profiles enable row level security;
 alter table public.recruiter_leads    enable row level security;
 revoke all on public.candidate_leads, public.candidate_profiles, public.recruiter_leads from anon, authenticated;
+
+-- Newer Supabase projects don't grant table access to the server role
+-- automatically: give the secret key (service_role) what the app needs
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.candidate_leads, public.candidate_profiles, public.recruiter_leads to service_role;

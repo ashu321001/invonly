@@ -6,6 +6,7 @@ import { STEPS, type StepId } from "@/lib/onboarding/steps"
 import type { EligibilityAnswers } from "@/types"
 import type { Profile, SectionKey } from "@/types/profile"
 import { browserStorage, usePersistHydrated } from "./hydration"
+import { REMOTE_ANYWHERE } from "@/data/locations"
 
 export const emptyProfile: Profile = {
   cv: null,
@@ -101,14 +102,7 @@ export const useOnboardingStore = create<OnboardingState>()(
         set((s) => {
           if (s.seeded) return {}
           const fn = a.discipline && a.discipline !== "other" ? a.discipline : undefined
-          const cities =
-            a.city === "bengaluru"
-              ? ["Bengaluru"]
-              : a.city === "gurgaon"
-                ? ["Gurgaon"]
-                : a.city === "either"
-                  ? ["Bengaluru", "Gurgaon"]
-                  : []
+          const cities = a.location === "both" ? [REMOTE_ANYWHERE] : []
           return {
             seeded: true,
             employment: { ...s.employment, function: s.employment.function ?? fn },

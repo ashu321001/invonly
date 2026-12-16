@@ -7,7 +7,7 @@ const faqs = [
   },
   {
     q: "What do recruiters see before they unlock me?",
-    a: "Your profile card: name, role, current company, experience, skills, notice period, cities and verified badges, plus your expected pay band if you choose to show it. Your email and phone number stay locked until a verified recruiter unlocks you.",
+    a: "Your profile card: name, role, current company, experience, skills, notice period, locations and verified badges, plus your expected pay band if you choose to show it. Your email and phone number stay locked until a verified recruiter unlocks you.",
   },
   {
     q: "What happens when a company unlocks me?",
@@ -19,7 +19,7 @@ const faqs = [
   },
   {
     q: "Who can search the pool?",
-    a: "Only recruiters whose company we’ve verified. You only appear in searches that match your roles, cities, pay and notice period, never in bulk lists.",
+    a: "Only recruiters whose company we’ve verified. You only appear in searches that match your roles, locations, pay and notice period, never in bulk lists.",
   },
   {
     q: "How do you keep the pool fresh?",

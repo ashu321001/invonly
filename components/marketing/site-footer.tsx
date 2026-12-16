@@ -7,7 +7,7 @@ export function SiteFooter() {
         <div>
           <Wordmark size="sm" />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-fg-muted">
-            The premium candidate portal for product and engineering talent in India.
+            The premium candidate portal for product and engineering talent, for roles in India and abroad.
           </p>
         </div>
         <div className="text-sm">
@@ -27,7 +27,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-hairline">
-        <p className="mx-auto w-full max-w-page page-x py-5 text-xs text-fg-muted">© 2026 InvOnly · Bengaluru · Gurgaon</p>
+        <p className="mx-auto w-full max-w-page page-x py-5 text-xs text-fg-muted">© 2026 InvOnly</p>
       </div>
     </footer>
   )

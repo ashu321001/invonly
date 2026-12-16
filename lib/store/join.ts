@@ -42,7 +42,10 @@ export const useJoinStore = create<JoinState>()(
     }),
     {
       name: "invonly-join",
-      version: 1,
+      version: 2,
+      // v1 answers used the old experience bands and city question: keep the
+      // account and invite, and ask the three questions again
+      migrate: (persisted) => ({ ...(persisted as Partial<JoinState>), answers: {}, step: 0 }) as JoinState,
       storage: browserStorage(),
       // Rehydrate after mount so server and first client render match
       skipHydration: true,

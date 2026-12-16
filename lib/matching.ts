@@ -9,6 +9,7 @@ import { describeEmployer } from "@/data/companies"
 import type { Badge, CandidateRecord, RecruiterCard, Verification } from "@/types/candidate"
 import type { Profile } from "@/types/profile"
 import type { Company, RecruiterSearch } from "@/types/recruiter"
+import { REMOTE_ANYWHERE, isRemote } from "@/data/locations"
 
 /* Freshness ----------------------------------------------------------- */
 
@@ -55,6 +56,7 @@ export const badgeLabels: Record<Badge, string> = {
   "immediate-joiner": "Immediate joiner",
   "serving-notice": "Serving notice",
   "offer-in-hand": "Offer in hand",
+  "open-to-relocate": "Open to relocating",
 }
 
 export function badgesFor(profile: Profile, verification?: Verification): Badge[] {
@@ -65,6 +67,7 @@ export function badgesFor(profile: Profile, verification?: Verification): Badge[
   if (profile.pay.servingNotice) out.push("serving-notice")
   else if (profile.pay.noticeDays === 0) out.push("immediate-joiner")
   if (profile.expectations.offerInHand === "yes") out.push("offer-in-hand")
+  if (profile.preferences.openToRelocate) out.push("open-to-relocate")
   return out
 }
 
@@ -119,7 +122,7 @@ export const mismatchLabels: Record<MismatchReason, string> = {
   function: "Different kind of role",
   role: "Not one of the roles you picked",
   experience: "Outside your experience",
-  city: "Not in your cities",
+  city: "Not in your locations",
   budget: "Budget is below your minimum",
   notice: "Needs a shorter notice period",
   "company-stage": "Not a kind of company you picked",
@@ -129,6 +132,16 @@ const lower = (xs: string[]) => xs.map((x) => x.toLowerCase())
 const overlaps = (a: string[], b: string[]) => {
   const set = new Set(lower(a))
   return lower(b).some((x) => set.has(x))
+}
+
+/**
+ * Location fit, anywhere in India or abroad: a shared place, or remote on both
+ * sides when either side is open to remote from anywhere.
+ */
+function locationsFit(mine: string[], theirs: string[]) {
+  if (overlaps(mine, theirs)) return true
+  const anywhere = (xs: string[]) => xs.some((x) => x.toLowerCase() === REMOTE_ANYWHERE.toLowerCase())
+  return (anywhere(mine) && theirs.some(isRemote)) || (anywhere(theirs) && mine.some(isRemote))
 }
 
 /** Effective notice in days: serving notice counts down to the last day. */
@@ -160,7 +173,7 @@ export function matchCandidate(
   if (overlaps(p.privacy.blocked, [company.name, ...groupNames])) reasons.push("blocked")
   if (p.preferences.stages.length && !p.preferences.stages.includes(company.stage)) reasons.push("company-stage")
   if (p.expectations.minimum !== undefined && search.budget.max < p.expectations.minimum) reasons.push("budget")
-  if (p.preferences.cities.length && !overlaps(p.preferences.cities, search.cities)) reasons.push("city")
+  if (p.preferences.cities.length && !locationsFit(p.preferences.cities, search.cities)) reasons.push("city")
 
   // Search-side fit
   if (p.employment.function && search.functions.length && !search.functions.includes(p.employment.function)) {

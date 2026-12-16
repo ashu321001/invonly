@@ -1,7 +1,9 @@
 "use client"
 
 import { ChoiceCards } from "@/components/brand/choice-card"
-import { FieldGroup } from "@/components/onboarding/field"
+import { Field, FieldGroup } from "@/components/onboarding/field"
+import { LocationPicker } from "@/components/onboarding/location-picker"
+import { Switch } from "@/components/ui/switch"
 import { StepFooter, StepIntro } from "@/components/onboarding/step-parts"
 import { useStepForm } from "@/components/onboarding/use-step-form"
 import { allRoleOptions, roleOptions } from "@/data/skills"
@@ -10,8 +12,6 @@ import { useOnboardingStore } from "@/lib/store/onboarding"
 import type { CompanyStage, Preferences, SearchStatus } from "@/types/profile"
 
 const toOptions = (xs: string[]) => xs.map((x) => ({ value: x, label: x }))
-
-const cities = ["Bengaluru", "Gurgaon", "Delhi", "Noida", "Mumbai", "Hyderabad", "Pune", "Remote (India)"]
 
 const stages = [
   { value: "early", label: "Early stage, Seed to Series A" },
@@ -64,17 +64,23 @@ export function PreferencesStep() {
           />
         </FieldGroup>
 
-        <FieldGroup label="Cities" hint="Up to 3." error={errors.cities}>
-          <ChoiceCards
-            type="multiple"
-            layout="chips"
-            max={3}
-            aria-label="Cities"
-            value={data.cities}
-            onValueChange={(v) => set({ cities: v })}
-            options={toOptions(cities)}
-          />
-        </FieldGroup>
+        <div className="grid gap-4">
+          <Field label="Where you’d work" hint="Up to 5. Any city or country, in India or abroad, or remote." error={errors.cities}>
+            {(p) => <LocationPicker {...p} value={data.cities} onValueChange={(cities) => set({ cities })} />}
+          </Field>
+          <label className="flex items-start justify-between gap-4 rounded-card border border-hairline bg-surface px-4 py-3.5">
+            <span>
+              <span className="block text-[0.9375rem] font-medium">Open to relocating</span>
+              <span className="mt-0.5 block text-sm text-fg-muted">Shows a badge on your card. Recruiters still search by the places above.</span>
+            </span>
+            <Switch
+              checked={!!data.openToRelocate}
+              onCheckedChange={(openToRelocate) => set({ openToRelocate })}
+              aria-label="Open to relocating"
+              className="mt-0.5"
+            />
+          </label>
+        </div>
 
         <FieldGroup label="Kinds of company" hint="Pick all that appeal." error={errors.stages}>
           <ChoiceCards

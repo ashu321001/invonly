@@ -3,8 +3,8 @@
 import * as React from "react"
 import { CheckIcon, PauseIcon, SlidersHorizontalIcon } from "lucide-react"
 import { toast } from "sonner"
-import { ChoiceCards } from "@/components/brand/choice-card"
-import { Field, FieldGroup } from "@/components/onboarding/field"
+import { Field } from "@/components/onboarding/field"
+import { LocationPicker } from "@/components/onboarding/location-picker"
 import { PayInput } from "@/components/onboarding/pay-input"
 import { Button } from "@/components/ui/button"
 import {
@@ -20,7 +20,6 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { PREFERENCES_HIDDEN_DAYS, type Freshness } from "@/lib/matching"
 import { useOnboardingStore } from "@/lib/store/onboarding"
 
-export const CITY_OPTIONS = ["Bengaluru", "Gurgaon", "Delhi", "Noida", "Mumbai", "Hyderabad", "Pune", "Remote (India)"]
 
 /**
  * The 30-day health check: one tap to confirm, pause, or update the two
@@ -60,7 +59,7 @@ export function PreferencesCheck({ freshness }: { freshness: Freshness }) {
           <CheckIcon /> Still looking
         </Button>
         <Button variant="outline" onClick={() => setUpdateOpen(true)}>
-          <SlidersHorizontalIcon /> Update pay or city
+          <SlidersHorizontalIcon /> Update pay or location
         </Button>
         <Button variant="ghost" onClick={() => setPauseOpen(true)}>
           <PauseIcon /> Not looking
@@ -138,7 +137,7 @@ export function UpdateSheet({ open, onOpenChange }: { open: boolean; onOpenChang
     if (!expected) e.expected = "Add the pay you’re aiming for."
     if (!minimum) e.minimum = "Add the least you’d move for."
     else if (expected && minimum > expected) e.minimum = "Your minimum can’t be above your target."
-    if (!picked.length) e.cities = "Pick at least one city."
+    if (!picked.length) e.cities = "Pick at least one location."
     setErrors(e)
     if (Object.keys(e).length) return
     update("expectations", { expected, minimum })
@@ -152,7 +151,7 @@ export function UpdateSheet({ open, onOpenChange }: { open: boolean; onOpenChang
       <SheetContent side="bottom" className="max-h-[90dvh] overflow-y-auto rounded-t-[20px] bg-paper">
         <div className="mx-auto w-full max-w-lg">
           <SheetHeader>
-            <SheetTitle className="font-display text-h3 font-normal">Update pay or city</SheetTitle>
+            <SheetTitle className="font-display text-h3 font-normal">Update pay or location</SheetTitle>
             <SheetDescription>Recruiters filter by these. Saving also confirms your preferences.</SheetDescription>
           </SheetHeader>
           <div className="grid gap-6 px-4 pb-8">
@@ -164,17 +163,9 @@ export function UpdateSheet({ open, onOpenChange }: { open: boolean; onOpenChang
                 {(p) => <PayInput {...p} value={minimum} onValueChange={setMinimum} />}
               </Field>
             </div>
-            <FieldGroup label="Cities" hint="Up to 3" error={errors.cities}>
-              <ChoiceCards
-                type="multiple"
-                layout="chips"
-                max={3}
-                aria-label="Cities"
-                value={picked}
-                onValueChange={setPicked}
-                options={CITY_OPTIONS.map((c) => ({ value: c, label: c }))}
-              />
-            </FieldGroup>
+            <Field label="Where you’d work" hint="Up to 5, in India or abroad" error={errors.cities}>
+              {(p) => <LocationPicker {...p} value={picked} onValueChange={setPicked} />}
+            </Field>
             <Button size="lg" onClick={save} className="w-full sm:w-fit">
               Save and confirm
             </Button>

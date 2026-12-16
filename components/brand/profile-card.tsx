@@ -29,6 +29,8 @@ export function Avatar({ name, className }: { name: string; className?: string }
   )
 }
 
+const yearsText = (n: number) => (n === 0 ? "Under a year" : n === 1 ? "1 year" : `${n} years`)
+
 export function noticeText(n: RecruiterCard["notice"]): string {
   if (n.serving) return n.lastDay ? `Free ${formatDate(n.lastDay)}` : "Serving notice"
   if (n.days === undefined) return "Not set"
@@ -73,7 +75,7 @@ export function ProfileCard({
   }
 
   const meta = [
-    card.experienceYears ? `${card.experienceYears} yrs` : null,
+    card.experienceYears !== undefined ? (card.experienceYears === 0 ? "Under 1 yr" : `${card.experienceYears} yrs`) : null,
     card.cities[0] ?? null,
   ].filter(Boolean)
 
@@ -129,7 +131,7 @@ export function ProfileCard({
           <div className="flex items-baseline justify-between gap-3 bg-surface px-3 py-2.5 @[24rem]:block">
             <dt className="text-[0.6875rem] text-fg-muted">Experience</dt>
             <dd className="mt-0.5 font-display text-[0.9375rem] tabular-nums">
-              {card.experienceYears !== undefined ? `${card.experienceYears} years` : "—"}
+              {card.experienceYears !== undefined ? yearsText(card.experienceYears) : "—"}
             </dd>
           </div>
         </dl>

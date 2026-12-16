@@ -141,7 +141,7 @@ const functionNoun: Record<JobFunction, string> = {
   "eng-management": "engineering leadership",
 }
 
-const yearsWord = (n?: number) => (n === undefined ? "" : n === 1 ? "one year" : `${n} years`)
+const yearsWord = (n?: number) => (n === undefined ? "" : n === 0 ? "under a year" : n === 1 ? "one year" : `${n} years`)
 
 /** The specific reason shown on the accepted screen. */
 export function acceptedReason(p: Profile, verification?: Verification | null): { lead: string; points: string[] } {
@@ -185,14 +185,7 @@ export function waitlistReason(p: Profile) {
 
 /** A kind, specific reason for "not now", and what would help next time. */
 export function notNowReason(p: Profile) {
-  const years = p.employment.totalYears
   const hasProof = p.education.proof.some((x) => x.url.trim())
-  if (years !== undefined && years < 2) {
-    return {
-      lead: "InvOnly starts at two years’ experience, and your profile shows less than that today.",
-      helps: ["Another year or so in a product or engineering role", "Work you can point to: a repo, a launch or a write-up"],
-    }
-  }
   if (!p.cv && !hasProof) {
     return {
       lead: "We couldn’t see enough of your work to judge it fairly: there was no CV and no proof-of-work link.",

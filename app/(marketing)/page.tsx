@@ -12,7 +12,7 @@ import { sampleCards } from "@/data/sample-candidates"
 const steps = [
   { title: "Join with an invite, or apply", body: "Three quick questions, then a ten-minute profile. Your CV fills most of it in." },
   { title: "Verified, then reviewed by a person", body: "Confirm your work email. We review every profile, usually within 72 hours." },
-  { title: "Matched both ways", body: "You only appear in searches that fit your roles, cities, pay and notice, at companies you’d consider." },
+  { title: "Matched both ways", body: "You only appear in searches that fit your roles, locations, pay and notice, at companies you’d consider." },
   { title: "See every unlock", body: "When a verified recruiter unlocks your contact details, you see who, from where, and when." },
 ]
 
@@ -54,14 +54,14 @@ export default function LandingPage() {
                 <span className="text-lime">product &amp; engineering</span> talent.
               </h1>
               <p className="mt-6 max-w-[34rem] text-lede text-fg-soft">
-                Build one verified profile. Get found by verified recruiters for roles that match your pay, city and
+                Build one verified profile. Get found by verified recruiters for roles that match your pay, location and
                 notice. Your email and phone stay locked until a recruiter unlocks you, and you see every one who does.
               </p>
               <div className="mt-9">
                 <Ctas />
               </div>
               <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-fg-muted">
-                {["Free for candidates, always", "Verified recruiters only", "2–8 yrs · Bengaluru & Gurgaon"].map((t) => (
+                {["Free for candidates, always", "Verified recruiters only", "Roles in India & abroad"].map((t) => (
                   <li key={t} className="inline-flex items-center gap-1.5">
                     <CheckIcon aria-hidden className="size-4 text-lime" /> {t}
                   </li>

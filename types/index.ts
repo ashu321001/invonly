@@ -7,12 +7,13 @@ export type Invite = {
 
 /* Join flow ---------------------------------------------------------- */
 
-export type ExperienceBand = "under-2" | "2-4" | "4-6" | "6-8" | "8-plus"
+export type ExperienceBand = "under-2" | "2-5" | "5-8" | "8-12" | "12-plus"
 export type Discipline = "product" | "engineering" | "data-ml" | "eng-management" | "other"
-export type CityPreference = "bengaluru" | "gurgaon" | "either" | "elsewhere"
+/** Where someone is open to working. Never a reason to turn anyone away. */
+export type LocationPreference = "india" | "abroad" | "both"
 
 export type EligibilityAnswers = {
   experience?: ExperienceBand
   discipline?: Discipline
-  city?: CityPreference
+  location?: LocationPreference
 }

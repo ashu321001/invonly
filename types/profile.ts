@@ -36,8 +36,11 @@ export type CompanyStage = "early" | "growth" | "late" | "listed" | "gcc"
 export type Preferences = {
   status?: SearchStatus
   roles: string[]
+  /** Cities, countries or remote, in India or abroad */
   cities: string[]
   stages: CompanyStage[]
+  /** Shown on the card as a badge; doesn’t change who matches */
+  openToRelocate?: boolean
 }
 
 export type Expectations = {

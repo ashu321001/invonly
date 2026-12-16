@@ -39,7 +39,7 @@ export const paySchema = z
 export const preferencesSchema = z.object({
   status: z.string({ error: "Choose where you are in your search." }),
   roles: z.array(z.string()).min(1, "Pick at least one role."),
-  cities: z.array(z.string()).min(1, "Pick at least one city."),
+  cities: z.array(z.string()).min(1, "Pick at least one location.").max(5, "Pick up to 5 locations."),
   stages: z.array(z.string()).min(1, "Pick at least one kind of company."),
 })
 

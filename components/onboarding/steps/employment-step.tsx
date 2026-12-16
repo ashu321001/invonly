@@ -76,16 +76,16 @@ export function EmploymentStep() {
           <Field label="Total experience" error={errors.totalYears}>
             {(p) => (
               <Select
-                value={data.totalYears ? String(data.totalYears) : undefined}
+                value={data.totalYears !== undefined ? String(data.totalYears) : undefined}
                 onValueChange={(v) => set({ totalYears: Number(v) })}
               >
                 <SelectTrigger id={p.id} aria-describedby={p["aria-describedby"]} aria-invalid={p["aria-invalid"]}>
                   <SelectValue placeholder="Years" />
                 </SelectTrigger>
                 <SelectContent>
-                  {Array.from({ length: 15 }, (_, i) => i + 1).map((y) => (
+                  {Array.from({ length: 26 }, (_, i) => i).map((y) => (
                     <SelectItem key={y} value={String(y)}>
-                      {y === 15 ? "15+ years" : `${y} ${y === 1 ? "year" : "years"}`}
+                      {y === 0 ? "Less than a year" : y === 25 ? "25+ years" : `${y} ${y === 1 ? "year" : "years"}`}
                     </SelectItem>
                   ))}
                 </SelectContent>

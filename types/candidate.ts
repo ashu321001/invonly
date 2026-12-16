@@ -17,6 +17,7 @@ export type Badge =
   | "immediate-joiner"
   | "serving-notice"
   | "offer-in-hand"
+  | "open-to-relocate"
 
 /** A member of the pool, as stored. Recruiter-side search reads from this. */
 export type CandidateRecord = {

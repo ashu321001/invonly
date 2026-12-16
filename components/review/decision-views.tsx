@@ -36,7 +36,7 @@ function NoDecision() {
 }
 
 function useDecision(expected: Decision) {
-  const { decision, decidedAt, memberNo, verification } = useReviewStore()
+  const { decision, decidedAt, memberNo, verification, decisionNote } = useReviewStore()
   const profile = useOnboardingStore()
   const name = useJoinStore((s) => s.account?.name)?.trim()
   return {
@@ -44,6 +44,8 @@ function useDecision(expected: Decision) {
     decidedAt: decidedAt ?? new Date(0).toISOString(),
     memberNo,
     verification,
+    /** The reviewer's own words, when a person made the decision */
+    note: decisionNote?.trim() || null,
     profile,
     name,
     firstName: name?.split(/\s+/)[0],
@@ -71,7 +73,7 @@ export function AcceptedView() {
 
       <FadeIn delay={1.6} className="grid gap-12">
         <ReviewIntro eyebrow="Accepted" title={d.firstName ? `Welcome in, ${d.firstName}.` : "Welcome in."}>
-          <p>{reason.lead}</p>
+          <p>{d.note ?? reason.lead}</p>
         </ReviewIntro>
 
         {reason.points.length > 0 && (
@@ -128,7 +130,7 @@ export function WaitlistView() {
   return (
     <div className="grid gap-12">
       <ReviewIntro eyebrow="Waitlist" tone="muted" title={d.firstName ? `Not yet, ${d.firstName}, but close.` : "Not yet, but close."}>
-        <p>{reason.lead}</p>
+        <p>{d.note ?? reason.lead}</p>
       </ReviewIntro>
 
       <section className="rounded-card border border-line bg-paper p-6" aria-labelledby="when-heading">
@@ -174,7 +176,7 @@ export function NotNowView() {
   return (
     <div className="grid gap-12">
       <ReviewIntro eyebrow="Not now" tone="muted" title="Not this time. Here’s why.">
-        <p>{d.firstName ? `Thank you, ${d.firstName}. ` : "Thank you. "}{reason.lead}</p>
+        <p>{d.firstName ? `Thank you, ${d.firstName}. ` : "Thank you. "}{d.note ?? reason.lead}</p>
       </ReviewIntro>
 
       <section aria-labelledby="help-heading" className="grid gap-4">

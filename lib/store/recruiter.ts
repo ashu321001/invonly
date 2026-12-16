@@ -32,7 +32,9 @@ type RecruiterState = {
   /** Random id of this recruiter’s lead record; null for the demo recruiter */
   leadId: string | null
   company: Company | null
-  verification: "none" | "pending" | "verified"
+  verification: "none" | "pending" | "verified" | "declined"
+  /** The reviewer’s reason, when access was declined */
+  decisionNote: string | null
   submittedAt: string | null
   plan: Plan | null
   credits: number
@@ -46,6 +48,8 @@ type RecruiterState = {
 
   signUp: (account: RecruiterAccount, company: Company) => void
   setLeadId: (leadId: string | null) => void
+  /** Signed in: take the account, company and status from the database */
+  loadFromServer: (data: Pick<RecruiterState, "account" | "company" | "verification" | "submittedAt" | "leadId" | "decisionNote">) => void
   approve: () => void
   choosePlan: (plan: Plan) => void
   buyCredits: (credits: number) => void
@@ -66,6 +70,7 @@ type RecruiterState = {
 }
 
 const initial = {
+  decisionNote: null as string | null,
   account: null,
   leadId: null as string | null,
   company: null,
@@ -96,6 +101,7 @@ export const useRecruiterStore = create<RecruiterState>()(
       ...initial,
 
       setLeadId: (leadId) => set({ leadId }),
+      loadFromServer: (data) => set(data),
       signUp: (account, company) =>
         set({
           account,
@@ -218,6 +224,7 @@ export const useRecruiterStore = create<RecruiterState>()(
       partialize: (s) => ({
         account: s.account,
         leadId: s.leadId,
+        decisionNote: s.decisionNote,
         company: s.company,
         verification: s.verification,
         submittedAt: s.submittedAt,

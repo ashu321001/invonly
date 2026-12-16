@@ -37,7 +37,7 @@ export function HireHeader({ minimal = false }: { minimal?: boolean }) {
         )}
         <div className="flex items-center gap-1.5">
           <Button asChild variant="ghost" size="sm">
-            <Link href="/r/search">Sign in</Link>
+            <Link href="/login">Sign in</Link>
           </Button>
           {!minimal && (
             <Button asChild size="sm" className="hidden sm:inline-flex">

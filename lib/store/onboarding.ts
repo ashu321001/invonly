@@ -50,6 +50,8 @@ type OnboardingState = Profile & {
   submit: () => void
   /** Preview only: load a complete profile, submitted `hoursAgo` hours ago */
   loadSample: (profile: Profile, hoursAgo: number) => void
+  /** Signed in: replace local answers with what the database has */
+  loadFromServer: (data: { profile: Record<string, unknown> | null; completed: string[]; submittedAt: string | null }) => void
   reset: () => void
 }
 
@@ -132,6 +134,27 @@ export const useOnboardingStore = create<OnboardingState>()(
           submittedAt: new Date(Date.now() - hoursAgo * 3_600_000).toISOString(),
           preferencesUpdatedAt: new Date(Date.now() - hoursAgo * 3_600_000).toISOString(),
           searchable: true,
+        }),
+      loadFromServer: ({ profile, completed, submittedAt }) =>
+        set(() => {
+          const p = (profile ?? {}) as Partial<Profile> & { searchable?: boolean; preferencesUpdatedAt?: string | null }
+          const sections = Object.fromEntries(
+            (Object.keys(emptyProfile) as (keyof Profile)[]).map((k) => [
+              k,
+              p[k] && typeof p[k] === "object" && k !== "cv" ? { ...(emptyProfile[k] as object), ...(p[k] as object) } : p[k] ?? emptyProfile[k],
+            ])
+          ) as Profile
+          const done = completed.filter((c): c is StepId => STEPS.some((s) => s.id === c))
+          return {
+            ...sections,
+            completed: done,
+            cvSkipped: !sections.cv && done.includes("cv"),
+            seeded: true,
+            lastSavedAt: Date.now(),
+            submittedAt,
+            preferencesUpdatedAt: p.preferencesUpdatedAt ?? submittedAt,
+            searchable: p.searchable ?? true,
+          }
         }),
       reset: () =>
         set({

@@ -1,12 +1,16 @@
 "use server"
 
 import { getSupabase } from "@/lib/supabase/server"
+import { mode } from "@/lib/server/env"
+import { currentAccount } from "@/lib/server/auth"
+import { notifyAdmins, sendEmail } from "@/lib/server/email"
 import {
   candidateLeadSchema,
   profileSyncSchema,
   recruiterLeadSchema,
   verifiedSchema,
   type CandidateLeadInput,
+  type LeadBasicsInput,
   type ProfileSyncInput,
   type RecruiterLeadInput,
   type VerifiedInput,
@@ -16,6 +20,9 @@ import {
  * Lead capture. Each function validates its input, writes with the server's
  * secret key, and reports only whether it worked: callers never see data
  * back. With no Supabase configured, every call is a quiet no-op.
+ *
+ * With sign-in on ("live"), a lead that belongs to an account can only be
+ * changed by that account.
  */
 type Result = { ok: boolean }
 
@@ -28,27 +35,42 @@ function fail(where: string, error: { message?: string } | null | undefined): Re
   return { ok: false }
 }
 
-export async function recordCandidateLead(input: CandidateLeadInput): Promise<Result> {
-  const db = getSupabase()
-  if (!db) return { ok: false }
-  const parsed = candidateLeadSchema.safeParse(input)
-  if (!parsed.success) return fail("candidate", null)
-  const v = parsed.data
-  if (v.website) return { ok: true } // a bot: pretend it worked, save nothing
+/** May the current visitor change this lead? */
+async function canWrite(leadId: string): Promise<boolean> {
+  const db = getSupabase()!
+  const { data } = await db.from("candidate_leads").select("account_id").eq("id", leadId).maybeSingle()
+  if (!data?.account_id) return true // no account yet (sign-in off, or an older lead)
+  const account = await currentAccount()
+  return account?.id === data.account_id
+}
 
-  const { error } = await db.from("candidate_leads").upsert({
-    id: v.leadId,
+function leadRow(leadId: string, v: LeadBasicsInput & { name: string; email: string }) {
+  return {
+    id: leadId,
     updated_at: now(),
     name: v.name,
     email: v.email.toLowerCase(),
     phone: v.phone || null,
-    path: v.path,
+    path: v.path ?? null,
     invite_code: v.inviteCode || null,
-    experience: v.answers.experience ?? null,
-    discipline: v.answers.discipline ?? null,
-    location: v.answers.location ?? null,
-    source: v.source,
-  })
+    experience: v.answers?.experience ?? null,
+    discipline: v.answers?.discipline ?? null,
+    location: v.answers?.location ?? null,
+    source: v.source ?? {},
+  }
+}
+
+export async function recordCandidateLead(input: CandidateLeadInput): Promise<Result> {
+  const db = getSupabase()
+  // With sign-in on, leads are created when the emailed code is confirmed
+  if (!db || mode() === "live") return { ok: false }
+  const parsed = candidateLeadSchema.safeParse(input)
+  if (!parsed.success) return fail("candidate", null)
+  const v = parsed.data
+  if (v.website) return { ok: true } // a bot: pretend it worked, save nothing
+  if (!(await canWrite(v.leadId))) return fail("candidate", { message: "not allowed" })
+
+  const { error } = await db.from("candidate_leads").upsert(leadRow(v.leadId, v))
   return error ? fail("candidate", error) : { ok: true }
 }
 
@@ -59,6 +81,15 @@ export async function syncCandidateProfile(input: ProfileSyncInput, submitted = 
   if (!parsed.success) return fail("profile", null)
   const v = parsed.data
   if (JSON.stringify(v.profile).length > MAX_PROFILE_BYTES) return fail("profile", { message: "too large" })
+  if (!(await canWrite(v.leadId))) return fail("profile", { message: "not allowed" })
+
+  // If the first save never landed, rebuild the lead from what the browser kept
+  if (v.lead?.name && v.lead.email) {
+    const repaired = await db
+      .from("candidate_leads")
+      .upsert(leadRow(v.leadId, { ...v.lead, name: v.lead.name, email: v.lead.email }), { onConflict: "id", ignoreDuplicates: true })
+    if (repaired.error) return fail("repair", repaired.error)
+  }
 
   const at = now()
   const profile = await db
@@ -75,22 +106,42 @@ export async function syncCandidateProfile(input: ProfileSyncInput, submitted = 
       ...(submitted ? { submitted_at: at } : {}),
     })
     .eq("id", v.leadId)
+    .select("name, email")
+    .maybeSingle()
   if (lead.error) return fail("profile", lead.error)
+  if (!lead.data) return fail("profile", { message: "no lead" })
 
   // Status only ever moves forward
   const status = submitted
     ? await db.from("candidate_leads").update({ status: "submitted" }).eq("id", v.leadId).in("status", ["signed_up", "onboarding"])
     : await db.from("candidate_leads").update({ status: "onboarding" }).eq("id", v.leadId).eq("status", "signed_up")
-  return status.error ? fail("profile", status.error) : { ok: true }
+  if (status.error) return fail("profile", status.error)
+
+  if (submitted && mode() === "live") {
+    const first = lead.data.name.split(" ")[0]
+    await Promise.all([
+      sendEmail(lead.data.email, "We’ve got your application", {
+        heading: `Thanks, ${first}. Your application is in.`,
+        lines: [
+          "A person reviews every profile, usually within 72 hours.",
+          "Next, confirm your work or college email so we can verify where you work. We’ll email you as soon as there’s a decision.",
+        ],
+      }),
+      notifyAdmins(`New application: ${lead.data.name}`, [`${lead.data.name} submitted their profile for review.`], `/admin/candidates/${v.leadId}`),
+    ]).catch(() => {})
+  }
+  return { ok: true }
 }
 
 export async function markCandidateVerified(input: VerifiedInput): Promise<Result> {
   const db = getSupabase()
-  if (!db) return { ok: false }
+  // With sign-in on, verification goes through an emailed code (confirmWorkEmail)
+  if (!db || mode() === "live") return { ok: false }
   const parsed = verifiedSchema.safeParse(input)
   if (!parsed.success) return fail("verified", null)
   const v = parsed.data
-  const { error } = await db
+  if (!(await canWrite(v.leadId))) return fail("verified", { message: "not allowed" })
+  const { data, error } = await db
     .from("candidate_leads")
     .update({
       status: "verified",
@@ -100,7 +151,9 @@ export async function markCandidateVerified(input: VerifiedInput): Promise<Resul
       verification_kind: v.kind,
     })
     .eq("id", v.leadId)
-  return error ? fail("verified", error) : { ok: true }
+    .select("id")
+  if (error) return fail("verified", error)
+  return data?.length ? { ok: true } : fail("verified", { message: "no lead" })
 }
 
 export async function recordRecruiterLead(input: RecruiterLeadInput): Promise<Result> {
@@ -109,9 +162,18 @@ export async function recordRecruiterLead(input: RecruiterLeadInput): Promise<Re
   const parsed = recruiterLeadSchema.safeParse(input)
   if (!parsed.success) return fail("recruiter", null)
   const v = parsed.data
+
+  let accountId: string | null = null
+  if (mode() === "live") {
+    const account = await currentAccount()
+    if (!account || account.email !== v.workEmail.toLowerCase()) return fail("recruiter", { message: "not signed in" })
+    accountId = account.id
+  }
+
   const { error } = await db.from("recruiter_leads").upsert({
     id: v.leadId,
     updated_at: now(),
+    account_id: accountId,
     name: v.name,
     work_email: v.workEmail.toLowerCase(),
     title: v.title || null,
@@ -121,5 +183,13 @@ export async function recordRecruiterLead(input: RecruiterLeadInput): Promise<Re
     hires_for: v.hiresFor,
     source: v.source,
   })
-  return error ? fail("recruiter", error) : { ok: true }
+  if (error) return fail("recruiter", error)
+  if (mode() === "live") {
+    await notifyAdmins(
+      `Recruiter to verify: ${v.company.name}`,
+      [`${v.name} (${v.title || "recruiter"}) at ${v.company.name} asked for verified access.`],
+      "/admin/recruiters"
+    ).catch(() => {})
+  }
+  return { ok: true }
 }

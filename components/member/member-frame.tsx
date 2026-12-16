@@ -17,6 +17,8 @@ import { useRecruiterHydrated } from "@/lib/store/recruiter"
 import { useOnboardingHydrated, useOnboardingStore } from "@/lib/store/onboarding"
 import { useReviewHydrated, useReviewStore } from "@/lib/store/review"
 import { useNow } from "@/lib/use-now"
+import { useAccountReady } from "@/lib/store/account"
+import { useSyncSettings } from "@/lib/leads/sync"
 import { cn } from "@/lib/utils"
 
 const nav = [
@@ -34,7 +36,8 @@ export const useMemberNow = () => React.useContext(NowContext)
 
 export function MemberFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
-  const hydrated = [useOnboardingHydrated(), useJoinHydrated(), useReviewHydrated(), useMemberHydrated(), useRecruiterHydrated()].every(Boolean)
+  useSyncSettings()
+  const hydrated = [useOnboardingHydrated(), useJoinHydrated(), useReviewHydrated(), useMemberHydrated(), useRecruiterHydrated(), useAccountReady()].every(Boolean)
   const now = useNow(60_000)
   const decision = useReviewStore((s) => s.decision)
   const memberNo = useReviewStore((s) => s.memberNo)

@@ -41,7 +41,7 @@ export function newLeadId(): string {
 }
 
 /** Only the answers, never store internals */
-export function profileSnapshot(p: Profile): Record<string, unknown> {
+export function profileSnapshot(p: Profile & { searchable?: boolean; preferencesUpdatedAt?: string | null }): Record<string, unknown> {
   return {
     cv: p.cv,
     employment: p.employment,
@@ -50,6 +50,8 @@ export function profileSnapshot(p: Profile): Record<string, unknown> {
     expectations: p.expectations,
     education: p.education,
     privacy: p.privacy,
+    searchable: p.searchable,
+    preferencesUpdatedAt: p.preferencesUpdatedAt,
   }
 }
 

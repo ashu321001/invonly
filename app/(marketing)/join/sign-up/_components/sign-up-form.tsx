@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Controller, useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { ArrowRightIcon, EyeIcon, EyeOffIcon, Loader2Icon } from "lucide-react"
+import { ArrowRightIcon, Loader2Icon } from "lucide-react"
 import { toast } from "sonner"
 import { Eyebrow } from "@/components/brand/eyebrow"
 import { Badge } from "@/components/ui/badge"
@@ -19,6 +19,9 @@ import { signUpSchema, type SignUpInput, type SignUpValues } from "@/lib/schemas
 import { useJoinHydrated, useJoinStore } from "@/lib/store/join"
 import { cn } from "@/lib/utils"
 import { recordCandidateLead } from "@/app/_actions/leads"
+import { completeCandidateSignup, startCandidateSignup } from "@/app/_actions/account"
+import { CodeForm } from "@/components/auth/code-form"
+import type { SignupInput } from "@/lib/leads/schemas"
 import { newLeadId, quietly, readSource } from "@/lib/leads/client"
 
 export function SignUpForm() {
@@ -60,12 +63,12 @@ export function SignUpForm() {
 function AccountForm() {
   const router = useRouter()
   const { invite, account, saveAccount } = useJoinStore()
-  const [showPassword, setShowPassword] = React.useState(false)
+  const [pending, setPending] = React.useState<SignupInput | null>(null)
+  const [serverError, setServerError] = React.useState<string>()
   const ids = {
     name: React.useId(),
     email: React.useId(),
     phone: React.useId(),
-    password: React.useId(),
     consent: React.useId(),
   }
 
@@ -81,7 +84,6 @@ function AccountForm() {
       name: account?.name ?? "",
       email: account?.email ?? "",
       phone: account?.phone ?? "",
-      password: "",
     },
   })
 
@@ -89,11 +91,26 @@ function AccountForm() {
     const form = event?.target instanceof HTMLFormElement ? event.target : null
     const trap = form?.elements.namedItem("website")
     const website = trap instanceof HTMLInputElement ? trap.value : ""
-    await new Promise((r) => setTimeout(r, 800)) // simulated sign-up
-    saveAccount({ name: values.name, email: values.email, phone: values.phone })
-
-    // Save the lead; the same id is reused if they come back and edit
+    setServerError(undefined)
     const join = useJoinStore.getState()
+    const details: SignupInput = {
+      name: values.name,
+      email: values.email,
+      phone: values.phone,
+      path: join.path,
+      inviteCode: join.invite?.code,
+      answers: { experience: join.answers.experience, discipline: join.answers.discipline, location: join.answers.location },
+      source: readSource(),
+      website: website || undefined,
+    }
+
+    // With sign-in on, we email a code first and create the account once it’s confirmed
+    const started = await startCandidateSignup(details)
+    if (!started.ok) return setServerError(started.error)
+    saveAccount({ name: values.name, email: values.email, phone: values.phone })
+    if (started.live) return setPending(details)
+
+    // Sign-in off: save the lead straight away; the same id is reused if they come back and edit
     const leadId = join.leadId ?? newLeadId()
     join.setLeadId(leadId)
     quietly(() =>
@@ -115,6 +132,35 @@ function AccountForm() {
     )
     toast.success("Account created. Let’s build your profile.")
     router.push("/onboarding/cv")
+  }
+
+  if (pending) {
+    return (
+      <section>
+        <Eyebrow rule tone="accent">
+          Check your email
+        </Eyebrow>
+        <h1 className="mt-6 font-display text-h1">Confirm it’s you.</h1>
+        <div className="mt-8">
+          <CodeForm
+            email={pending.email}
+            submitLabel="Create account"
+            onVerify={async (code) => {
+              const done = await completeCandidateSignup(pending.email, code)
+              if (!done.ok) return done.error
+              useJoinStore.getState().setLeadId(done.leadId)
+              toast.success("Account created. Let’s build your profile.")
+              window.location.assign(done.next)
+            }}
+            onResend={async () => {
+              const again = await startCandidateSignup(pending)
+              return again.ok ? undefined : again.error
+            }}
+            onChangeEmail={() => setPending(null)}
+          />
+        </div>
+      </section>
+    )
   }
 
   const describedBy = (field: keyof SignUpInput, hint?: string) =>
@@ -201,36 +247,6 @@ function AccountForm() {
           </div>
         </Field>
 
-        <Field
-          id={ids.password}
-          label="Password"
-          hint="At least 8 characters, with a letter and a number."
-          error={errors.password?.message}
-        >
-          <div className="relative">
-            <Input
-              id={ids.password}
-              type={showPassword ? "text" : "password"}
-              autoComplete="new-password"
-              className="pr-12"
-              aria-invalid={!!errors.password || undefined}
-              aria-describedby={describedBy("password", `${ids.password}-hint`)}
-              {...register("password")}
-            />
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              className="absolute top-1/2 right-1.5 -translate-y-1/2 text-ink-muted"
-              aria-label={showPassword ? "Hide password" : "Show password"}
-              aria-pressed={showPassword}
-              onClick={() => setShowPassword((s) => !s)}
-            >
-              {showPassword ? <EyeOffIcon /> : <EyeIcon />}
-            </Button>
-          </div>
-        </Field>
-
         <div className="grid gap-2">
           <div className="flex items-start gap-3">
             <Controller
@@ -260,6 +276,11 @@ function AccountForm() {
           )}
         </div>
 
+        {serverError && (
+          <p role="alert" className="text-sm text-destructive">
+            {serverError}
+          </p>
+        )}
         <Button type="submit" size="lg" className="mt-2 w-full sm:w-fit" disabled={isSubmitting}>
           {isSubmitting ? (
             <>

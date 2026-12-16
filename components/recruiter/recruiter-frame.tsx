@@ -24,6 +24,7 @@ import { useRecruiterHydrated, useRecruiterStore } from "@/lib/store/recruiter"
 import { useReviewHydrated } from "@/lib/store/review"
 import { useNow } from "@/lib/use-now"
 import { cn } from "@/lib/utils"
+import { useAccountReady } from "@/lib/store/account"
 import { RecruiterPreview } from "./recruiter-preview"
 
 const nav = [
@@ -40,7 +41,7 @@ export const useRecruiterNow = () => React.useContext(NowContext)
 
 export function RecruiterFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
-  const hydrated = [useRecruiterHydrated(), useOnboardingHydrated(), useJoinHydrated(), useReviewHydrated()].every(Boolean)
+  const hydrated = [useRecruiterHydrated(), useOnboardingHydrated(), useJoinHydrated(), useReviewHydrated(), useAccountReady()].every(Boolean)
   const now = useNow(60_000)
   const { account, company, verification, credits, plan } = useRecruiterStore()
   const ready = hydrated && now !== null
@@ -122,6 +123,8 @@ export function RecruiterFrame({ children }: { children: React.ReactNode }) {
             <NowContext value={now}>{children}</NowContext>
           ) : verification === "pending" ? (
             <Pending />
+          ) : verification === "declined" ? (
+            <Declined />
           ) : (
             <Gate />
           )}
@@ -180,6 +183,21 @@ function Gate() {
           Get verified access <ArrowRightIcon />
         </Link>
       </Button>
+    </div>
+  )
+}
+
+function Declined() {
+  const { company, decisionNote } = useRecruiterStore()
+  return (
+    <div className="mx-auto max-w-xl py-6">
+      <h1 className="font-display text-h1">We couldn’t verify {company?.name ?? "your company"}.</h1>
+      <p className="mt-3 leading-relaxed text-fg-soft">
+        {decisionNote ?? "We weren’t able to confirm the company from the details given."}
+      </p>
+      <p className="mt-6 text-sm text-fg-muted">
+        If something has changed, reply to our email or write to us and we’ll take another look.
+      </p>
     </div>
   )
 }

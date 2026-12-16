@@ -27,6 +27,9 @@ import { useOnboardingStore } from "@/lib/store/onboarding"
 import { useReviewStore } from "@/lib/store/review"
 import { MemberHeading } from "./member-frame"
 import { PauseDialog } from "./preferences-check"
+import { deleteMyAccount } from "@/app/_actions/account"
+import { SignOutButton } from "@/components/auth/sign-out-button"
+import { clearLocalData } from "@/lib/account/apply"
 
 const companyOptions = Array.from(new Set([...companies, ...hiringCompanies.map((c) => c.name)])).sort()
 
@@ -40,7 +43,18 @@ export function PrivacySettingsView() {
   const { notifyUnlocks, setNotifyUnlocks } = useMemberStore()
   const [pauseOpen, setPauseOpen] = React.useState(false)
 
-  function deleteAccount() {
+  async function deleteAccount() {
+    const res = await deleteMyAccount().catch(() => null)
+    if (!res || !res.ok) {
+      toast(res ? res.error : "We couldn’t reach the server. Please try again.")
+      return
+    }
+    if (res.live) {
+      clearLocalData()
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full reload clears signed-in state
+      window.location.assign("/?deleted=1")
+      return
+    }
     useOnboardingStore.getState().reset()
     useReviewStore.getState().reset()
     useMemberStore.getState().reset()
@@ -114,7 +128,10 @@ export function PrivacySettingsView() {
           Deleting removes your profile, CV and history straight away. Companies that unlocked you keep only what they
           saw at the time.
         </p>
-        <DeleteDialog onConfirm={deleteAccount} />
+        <div className="flex flex-wrap gap-3">
+          <SignOutButton />
+          <DeleteDialog onConfirm={deleteAccount} />
+        </div>
       </Group>
 
       <PauseDialog
@@ -171,7 +188,7 @@ function DeleteDialog({ onConfirm }: { onConfirm: () => void }) {
       <DialogContent>
         <DialogHeader>
           <DialogTitle className="font-display text-h3 font-normal">Delete your account?</DialogTitle>
-          <DialogDescription>This can’t be undone. You’d need a new invite to come back.</DialogDescription>
+          <DialogDescription>This can’t be undone. You’d need to apply again to come back.</DialogDescription>
         </DialogHeader>
         <div className="grid gap-2">
           <Label htmlFor={id} className="font-normal text-ink-soft">

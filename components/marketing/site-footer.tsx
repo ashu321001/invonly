@@ -15,7 +15,7 @@ export function SiteFooter() {
           <p className="font-semibold text-fg">For candidates</p>
           <ul className="mt-3 grid gap-2 text-fg-muted">
             <li>
-              <Link href="/join" className="hover:text-fg">Join with an invite</Link>
+              <Link href="/join/eligibility" className="hover:text-fg">Apply to join</Link>
             </li>
             <li>Free, always</li>
             <li>Contact locked until unlock</li>
@@ -31,7 +31,7 @@ export function SiteFooter() {
               <Link href="/hire/sign-up" className="hover:text-fg">Get verified access</Link>
             </li>
             <li>
-              <Link href="/r/search" className="hover:text-fg">Recruiter sign in</Link>
+              <Link href="/login" className="hover:text-fg">Recruiter sign in</Link>
             </li>
           </ul>
         </div>

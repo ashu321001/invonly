@@ -3,6 +3,7 @@
 import { ShieldCheckIcon } from "lucide-react"
 import { functionLabels, stageLabels } from "@/lib/format-labels"
 import { useRecruiterStore } from "@/lib/store/recruiter"
+import { SignOutButton } from "@/components/auth/sign-out-button"
 
 const rules = [
   "Real, open roles only. Unlock someone because you have a role for them.",
@@ -70,6 +71,7 @@ export function CompanyView() {
           ))}
         </ol>
       </section>
+      <SignOutButton className="w-fit" />
     </div>
   )
 }

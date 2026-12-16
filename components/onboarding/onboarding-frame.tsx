@@ -13,12 +13,14 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { STEPS, stepFromPath, stepHref } from "@/lib/onboarding/steps"
 import { useJoinHydrated, useJoinStore } from "@/lib/store/join"
 import { useOnboardingHydrated, useOnboardingStore } from "@/lib/store/onboarding"
+import { useAccountReady } from "@/lib/store/account"
 import { cn } from "@/lib/utils"
 
 export function OnboardingFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const router = useRouter()
-  const ready = useOnboardingHydrated()
+  const accountReady = useAccountReady()
+  const ready = useOnboardingHydrated() && accountReady
   const joinReady = useJoinHydrated()
   const answers = useJoinStore((s) => s.answers)
   const { completed, lastSavedAt, seedFromJoin, returnTo, setReturnTo } = useOnboardingStore()

@@ -21,6 +21,7 @@ import type { CompanyStage, JobFunction } from "@/types/profile"
 import type { Company } from "@/types/recruiter"
 import { recordRecruiterLead } from "@/app/_actions/leads"
 import { newLeadId, quietly, readSource } from "@/lib/leads/client"
+import { confirmRecruiterCode, requestRecruiterCode } from "@/app/_actions/account"
 
 const SECTORS = [
   "Fintech", "SaaS", "Commerce", "Consumer", "Healthtech", "Edtech", "Mobility", "Insurtech", "Developer tools",
@@ -64,6 +65,7 @@ export function RecruiterSignUp() {
   const [sentAt, setSentAt] = React.useState(0)
   const [errors, setErrors] = React.useState<Record<string, string>>({})
   const [pending, setPending] = React.useState(false)
+  const [live, setLive] = React.useState(false)
   const [known, setKnown] = React.useState<Company | undefined>()
   const [company, setCompany] = React.useState({ name: "", website: "", sector: "", stage: "" as CompanyStage | "", size: "", registration: "" })
   const [you, setYou] = React.useState({ name: "", title: "", hiresFor: [] as JobFunction[], agree: false })
@@ -94,18 +96,28 @@ export function RecruiterSignUp() {
     if (isPersonalDomain(domain)) return setErrors({ email: "That’s a personal address. Use your company email, so we can verify the company." })
     setErrors({})
     setPending(true)
-    await new Promise((r) => setTimeout(r, 700))
+    const res = await requestRecruiterCode(value).catch(() => null)
     setPending(false)
+    if (!res) return setErrors({ email: "We couldn’t reach the server. Try again." })
+    if (!res.ok) return setErrors({ email: res.error })
+    setLive(res.live)
     setSentAt(Date.now())
     setStep("code")
   }
 
   async function checkCode() {
-    if (code.trim() !== DEMO_OTP) return setErrors({ code: "That code doesn’t match. Check the latest email from us." })
+    if (live) {
+      setPending(true)
+      const res = await confirmRecruiterCode(email.trim().toLowerCase(), code.trim()).catch(() => null)
+      setPending(false)
+      if (!res || !res.ok) return setErrors({ code: res ? res.error : "We couldn’t reach the server. Try again." })
+    } else {
+      if (code.trim() !== DEMO_OTP) return setErrors({ code: "That code doesn’t match. Check the latest email from us." })
+      setPending(true)
+      await new Promise((r) => setTimeout(r, 600))
+      setPending(false)
+    }
     setErrors({})
-    setPending(true)
-    await new Promise((r) => setTimeout(r, 600))
-    setPending(false)
     const k = companyForDomain(domain)
     setKnown(k)
     if (!k) setCompany((c) => ({ ...c, website: c.website || domain }))
@@ -131,7 +143,7 @@ export function RecruiterSignUp() {
     setErrors(e)
     if (Object.keys(e).length) return
     setPending(true)
-    await new Promise((r) => setTimeout(r, 900))
+    if (!live) await new Promise((r) => setTimeout(r, 900))
     const c: Company =
       known ??
       ({
@@ -144,21 +156,28 @@ export function RecruiterSignUp() {
         size: company.size,
       } satisfies Company)
     const account = { name: you.name.trim(), title: you.title.trim(), email: email.trim().toLowerCase(), hiresFor: you.hiresFor }
-    signUp(account, c)
-
     const leadId = newLeadId()
+    const lead = {
+      leadId,
+      name: account.name,
+      workEmail: account.email,
+      title: account.title,
+      hiresFor: account.hiresFor,
+      company: { id: c.id, name: c.name, domain: c.domain, sector: c.sector, stage: c.stage, stageLabel: c.stageLabel, size: c.size },
+      source: readSource(),
+    }
+    if (live) {
+      // The request must be saved before we promise a review
+      const res = await recordRecruiterLead(lead).catch(() => null)
+      if (!res?.ok) {
+        setPending(false)
+        return setErrors({ agree: "We couldn’t save your request. Please try again." })
+      }
+    } else {
+      quietly(() => recordRecruiterLead(lead))
+    }
+    signUp(account, c)
     useRecruiterStore.getState().setLeadId(leadId)
-    quietly(() =>
-      recordRecruiterLead({
-        leadId,
-        name: account.name,
-        workEmail: account.email,
-        title: account.title,
-        hiresFor: account.hiresFor,
-        company: { name: c.name, domain: c.domain, sector: c.sector, stage: c.stage, size: c.size },
-        source: readSource(),
-      })
-    )
     router.push("/r/search")
   }
 
@@ -211,7 +230,7 @@ export function RecruiterSignUp() {
               <Button type="submit" size="lg" disabled={pending} className="w-full sm:w-fit">
                 Send code <ArrowRightIcon />
               </Button>
-              {showPreviewControls && (
+              {showPreviewControls && !live && (
                 <p className="rounded-xl border border-dashed border-hairline-strong p-3 text-sm text-fg-muted">
                   Preview: try <span className="font-semibold text-fg">you@ledgerline.in</span> for a company we already
                   know, or any company address to add a new one.
@@ -252,7 +271,7 @@ export function RecruiterSignUp() {
                 <Button type="submit" size="lg" disabled={pending}>
                   Verify email <ArrowRightIcon />
                 </Button>
-                <Button type="button" variant="ghost" disabled={left > 0} onClick={() => setSentAt(Date.now())}>
+                <Button type="button" variant="ghost" disabled={left > 0} onClick={() => sendCode()}>
                   {left > 0 ? `Resend in ${left}s` : "Resend code"}
                 </Button>
               </div>

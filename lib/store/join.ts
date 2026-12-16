@@ -25,6 +25,8 @@ type JoinState = {
   resetAnswers: () => void
   saveAccount: (account: JoinState["account"]) => void
   setLeadId: (leadId: string | null) => void
+  loadFromServer: (data: Pick<JoinState, "account" | "leadId" | "path" | "answers">) => void
+  reset: () => void
 }
 
 export const useJoinStore = create<JoinState>()(
@@ -44,6 +46,8 @@ export const useJoinStore = create<JoinState>()(
       resetAnswers: () => set({ answers: {}, step: 0 }),
       saveAccount: (account) => set({ account }),
       setLeadId: (leadId) => set({ leadId }),
+      loadFromServer: (data) => set(data),
+      reset: () => set({ path: null, invite: null, answers: {}, step: 0, account: null, leadId: null }),
     }),
     {
       name: "invonly-join",

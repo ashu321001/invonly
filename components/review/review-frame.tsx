@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { useJoinHydrated, useJoinStore } from "@/lib/store/join"
 import { useOnboardingHydrated } from "@/lib/store/onboarding"
 import { useReviewHydrated } from "@/lib/store/review"
+import { useAccountReady } from "@/lib/store/account"
 import { PreviewControls } from "./preview-controls"
 
 /** Shell for verification, review status and decisions. Waits for saved state. */
@@ -15,7 +16,8 @@ export function ReviewFrame({ children }: { children: React.ReactNode }) {
   const a = useOnboardingHydrated()
   const b = useJoinHydrated()
   const c = useReviewHydrated()
-  const ready = a && b && c
+  const d = useAccountReady()
+  const ready = a && b && c && d
   const name = useJoinStore((s) => s.account?.name)
 
   return (

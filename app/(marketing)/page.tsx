@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button"
 import { sampleCards } from "@/data/sample-candidates"
 
 const steps = [
-  { title: "Join with an invite, or apply", body: "Three quick questions, then a ten-minute profile. Your CV fills most of it in." },
+  { title: "Apply to the portal", body: "Three quick questions, then a ten-minute profile. Your CV fills most of it in. An invite code is optional." },
   { title: "Verified, then reviewed by a person", body: "Confirm your work email. We review every profile, usually within 72 hours." },
   { title: "Matched both ways", body: "You only appear in searches that fit your roles, locations, pay and notice, at companies you’d consider." },
   { title: "See every unlock", body: "When a verified recruiter unlocks your contact details, you see who, from where, and when." },
@@ -20,12 +20,12 @@ function Ctas({ center = false }: { center?: boolean }) {
   return (
     <div className={`flex flex-col gap-3 sm:flex-row ${center ? "sm:justify-center" : ""}`}>
       <Button asChild size="lg">
-        <Link href="/join">
-          I have an invite <ArrowRightIcon />
+        <Link href="/join/eligibility">
+          Apply to join <ArrowRightIcon />
         </Link>
       </Button>
       <Button asChild size="lg" variant="outline">
-        <Link href="/join/eligibility">Request access</Link>
+        <Link href="/join">I have an invite code</Link>
       </Button>
     </div>
   )
@@ -47,7 +47,7 @@ export default function LandingPage() {
             <FadeIn>
               <p className="inline-flex items-center gap-2 rounded-full border border-hairline-strong bg-white/[0.03] py-1 pr-3 pl-1 text-sm text-fg-soft">
                 <span className="rounded-full bg-lime px-2 py-0.5 text-xs font-semibold text-on-lime">Premium</span>
-                Candidate portal · by invitation
+                Candidate portal · verified members only
               </p>
               <h1 className="mt-6 font-display text-display">
                 The premium candidate portal for India’s top{" "}
@@ -138,7 +138,7 @@ export default function LandingPage() {
           <div className="mx-auto w-full max-w-page page-x py-20 md:py-28">
             <FadeIn className="max-w-2xl">
               <p className="text-sm font-semibold text-lime">How it works</p>
-              <h2 className="mt-3 font-display text-h1">From invite to inbox in four steps.</h2>
+              <h2 className="mt-3 font-display text-h1">From application to inbox in four steps.</h2>
             </FadeIn>
             <Stagger className="relative mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {steps.map((s, i) => (

@@ -35,8 +35,15 @@ export const candidateLeadSchema = z.object({
   website: z.string().max(200).optional(),
 })
 
+/** Sign-up details held with the emailed code until it’s confirmed */
+export const signupSchema = candidateLeadSchema.omit({ leadId: true })
+
+/** Basic lead details sent with later saves, so a lost first save can be rebuilt */
+export const leadBasicsSchema = candidateLeadSchema.omit({ leadId: true, website: true }).partial({ source: true })
+
 export const profileSyncSchema = z.object({
   leadId: z.uuid(),
+  lead: leadBasicsSchema.optional(),
   step: text(40),
   completedSteps: z.array(text(40)).max(20),
   /** The onboarding answers; size is capped in the action */
@@ -56,16 +63,20 @@ export const recruiterLeadSchema = z.object({
   title: optionalText(120),
   hiresFor: z.array(text(40)).max(10),
   company: z.object({
+    id: optionalText(160),
     name: text(150),
     domain: text(150),
     sector: optionalText(100),
     stage: optionalText(40),
+    stageLabel: optionalText(60),
     size: optionalText(40),
   }),
   source: sourceSchema,
 })
 
 export type CandidateLeadInput = z.input<typeof candidateLeadSchema>
+export type SignupInput = z.input<typeof signupSchema>
+export type LeadBasicsInput = z.input<typeof leadBasicsSchema>
 export type ProfileSyncInput = z.input<typeof profileSyncSchema>
 export type VerifiedInput = z.input<typeof verifiedSchema>
 export type RecruiterLeadInput = z.input<typeof recruiterLeadSchema>

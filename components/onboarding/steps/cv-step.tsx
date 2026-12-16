@@ -15,6 +15,30 @@ import { useJoinStore } from "@/lib/store/join"
 import { useEmbedded } from "@/components/onboarding/embedded"
 import { syncProfile } from "@/lib/leads/sync"
 import { useOnboardingStore } from "@/lib/store/onboarding"
+import { useAccountStore } from "@/lib/store/account"
+import { uploadCv } from "@/app/_actions/cv"
+import type { CvExtract } from "@/lib/server/ai"
+import type { JobFunction } from "@/types/profile"
+
+/** Turn what Claude read from the CV into onboarding answers, leaving unknowns blank. */
+function fromExtract(x: CvExtract) {
+  const opt = <T,>(v: T | "" | 0) => (v === "" || v === 0 ? undefined : (v as T))
+  return {
+    employment: {
+      company: opt(x.currentCompany),
+      title: opt(x.currentTitle),
+      function: x.function === "other" ? undefined : (x.function as JobFunction),
+      startedOn: x.startedMonth && x.startedYear ? { month: x.startedMonth, year: x.startedYear } : undefined,
+      totalYears: x.totalYears,
+    },
+    education: {
+      degree: opt(x.degree),
+      college: opt(x.college),
+      gradYear: opt(x.gradYear),
+      skills: x.skills.slice(0, 10),
+    },
+  }
+}
 
 const READING_STEPS = ["Reading your CV", "Finding your roles and dates", "Picking out your skills"]
 
@@ -25,9 +49,26 @@ export function CvStep() {
   const embedded = useEmbedded()
   const [reading, setReading] = React.useState<number | null>(null)
   const [error, setError] = React.useState<string>()
+  const live = useAccountStore((s) => s.me?.mode === "live" && s.me.signedIn)
 
   async function onFile(file: File) {
     setError(undefined)
+    if (live) {
+      // Real upload: stored privately, then read by Claude Haiku
+      setReading(0)
+      const ticker = setInterval(() => setReading((r) => (r === null ? r : Math.min(r + 1, READING_STEPS.length - 1))), 1500)
+      const form = new FormData()
+      form.set("file", file)
+      const res = await uploadCv(form).catch(() => null)
+      clearInterval(ticker)
+      setReading(null)
+      if (!res) return setError("The upload didn’t go through. Files must be under 4 MB.")
+      if (!res.ok) return setError(res.error)
+      setCv({ name: file.name, size: file.size, uploadedAt: new Date().toISOString() })
+      if (res.live && res.extract) prefill(fromExtract(res.extract))
+      else if (res.live) toast("CV saved. We couldn’t read it automatically, so please fill in the next screens.")
+      return
+    }
     // Phase 1: no backend, so we simulate reading and use a sample profile
     for (let i = 0; i < READING_STEPS.length; i++) {
       setReading(i)

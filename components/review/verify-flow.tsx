@@ -19,6 +19,7 @@ import type { Verification } from "@/types/candidate"
 import { ReviewIntro } from "./review-frame"
 import { syncVerified } from "@/lib/leads/sync"
 import { showPreviewControls } from "./preview-controls"
+import { confirmWorkEmail, requestWorkEmailCode } from "@/app/_actions/account"
 
 type Kind = Verification["kind"]
 
@@ -51,6 +52,8 @@ export function VerifyFlow() {
   const [code, setCode] = React.useState("")
   const [codeError, setCodeError] = React.useState<string>()
   const [pending, setPending] = React.useState(false)
+  // true once the server says real emails are on; the demo code is then refused
+  const [live, setLive] = React.useState(false)
   const now = useNow(1000)
 
   if (!submittedAt) {
@@ -98,8 +101,11 @@ export function VerifyFlow() {
     }
     setEmailError(undefined)
     setPending(true)
-    await new Promise((r) => setTimeout(r, 700)) // simulated send
+    const res = await requestWorkEmailCode(email.trim(), kind).catch(() => null)
     setPending(false)
+    if (!res) return setEmailError("We couldn’t reach the server. Check your connection and try again.")
+    if (!res.ok) return setEmailError(res.error)
+    setLive(res.live)
     setSentAt(Date.now())
     setCode("")
     setCodeError(undefined)
@@ -113,6 +119,18 @@ export function VerifyFlow() {
       return
     }
     setPending(true)
+    if (live) {
+      const res = await confirmWorkEmail(email.trim(), code).catch(() => null)
+      if (!res || !res.ok) {
+        setPending(false)
+        setCodeError(res ? res.error : "We couldn’t reach the server. Try again.")
+        return
+      }
+      verify({ kind: res.kind, domain: res.domain })
+      toast("Verified. A person will review your profile next.")
+      router.push("/review")
+      return
+    }
     await new Promise((r) => setTimeout(r, 600)) // simulated check
     if (code !== DEMO_OTP) {
       setPending(false)
@@ -219,7 +237,7 @@ export function VerifyFlow() {
               )}
             </Field>
 
-            {showPreviewControls && (
+            {showPreviewControls && !live && (
               <p className="w-fit rounded-input bg-bone/70 px-3 py-2 text-sm text-ink-soft">
                 Preview: no email is sent. The code is <span className="font-medium tabular-nums">{DEMO_OTP}</span>.
               </p>

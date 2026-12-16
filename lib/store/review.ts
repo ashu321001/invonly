@@ -15,17 +15,20 @@ type ReviewState = {
   decision: Decision | null
   decidedAt: string | null
   memberNo: number | null
+  /** The reviewer’s own words, when a person made the decision */
+  decisionNote: string | null
 
   verify: (v: Omit<Verification, "verifiedAt">) => void
   decide: (decision: Decision) => void
   clearDecision: () => void
+  loadFromServer: (data: Pick<ReviewState, "verification" | "decision" | "decidedAt" | "memberNo" | "decisionNote">) => void
   reset: () => void
 }
 
 /** Phase 1 sample: the next member number in the pool. */
 const NEXT_MEMBER_NO = 128
 
-const initial = { verification: null, decision: null, decidedAt: null, memberNo: null }
+const initial = { verification: null, decision: null, decidedAt: null, memberNo: null, decisionNote: null }
 
 export const useReviewStore = create<ReviewState>()(
   persist(
@@ -36,9 +39,11 @@ export const useReviewStore = create<ReviewState>()(
         set((s) => ({
           decision,
           decidedAt: new Date().toISOString(),
+          decisionNote: null,
           memberNo: decision === "accepted" ? (s.memberNo ?? NEXT_MEMBER_NO) : s.memberNo,
         })),
-      clearDecision: () => set({ decision: null, decidedAt: null }),
+      clearDecision: () => set({ decision: null, decidedAt: null, decisionNote: null }),
+      loadFromServer: (data) => set(data),
       reset: () => set(initial),
     }),
     {
@@ -46,7 +51,7 @@ export const useReviewStore = create<ReviewState>()(
       version: 1,
       storage: browserStorage(),
       skipHydration: true,
-      partialize: ({ verification, decision, decidedAt, memberNo }) => ({ verification, decision, decidedAt, memberNo }),
+      partialize: ({ verification, decision, decidedAt, memberNo, decisionNote }) => ({ verification, decision, decidedAt, memberNo, decisionNote }),
     }
   )
 )

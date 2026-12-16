@@ -17,6 +17,7 @@ import { toRecruiterCard } from "@/lib/matching"
 import { useJoinStore } from "@/lib/store/join"
 import { privacySchema } from "@/lib/schemas/onboarding"
 import { useOnboardingStore } from "@/lib/store/onboarding"
+import { syncProfile } from "@/lib/leads/sync"
 import type { Privacy } from "@/types/profile"
 
 export function PrivacyStep() {
@@ -43,6 +44,7 @@ export function PrivacyStep() {
       setPending(true)
       await new Promise((r) => setTimeout(r, 900)) // simulated submit
       submit()
+      syncProfile("privacy", true)
       router.push("/verify")
     })
   }

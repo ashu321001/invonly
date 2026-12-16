@@ -43,6 +43,7 @@ export function PreviewControls({ area = "review" }: { area?: "review" | "member
     if (!submittedAt) {
       loadSample(sampleProfile, 20)
       saveAccount(sampleAccount)
+      useJoinStore.getState().setLeadId(null)
     }
   }
 

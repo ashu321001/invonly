@@ -17,6 +17,7 @@ import { useReviewStore } from "@/lib/store/review"
 import { useNow } from "@/lib/use-now"
 import type { Verification } from "@/types/candidate"
 import { ReviewIntro } from "./review-frame"
+import { syncVerified } from "@/lib/leads/sync"
 import { showPreviewControls } from "./preview-controls"
 
 type Kind = Verification["kind"]
@@ -119,7 +120,10 @@ export function VerifyFlow() {
       return
     }
     const check = checkVerificationEmail(email, kind)
-    if (check.ok) verify({ kind, domain: check.domain })
+    if (check.ok) {
+      verify({ kind, domain: check.domain })
+      syncVerified(email, kind)
+    }
     toast("Verified. A person will review your profile next.")
     router.push("/review")
   }

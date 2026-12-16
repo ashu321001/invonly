@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { Geist_Mono } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { LeadSource } from "@/components/lead-source";
 import "./globals.css";
 
 // Satoshi by the Indian Type Foundry (ITF Free Font License, see app/fonts)
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <TooltipProvider delayDuration={300}>{children}</TooltipProvider>
         <Toaster position="bottom-center" />
+        <LeadSource />
       </body>
     </html>
   );

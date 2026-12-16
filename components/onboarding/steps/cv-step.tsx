@@ -13,6 +13,7 @@ import { EASE } from "@/lib/motion"
 import { stepHref } from "@/lib/onboarding/steps"
 import { useJoinStore } from "@/lib/store/join"
 import { useEmbedded } from "@/components/onboarding/embedded"
+import { syncProfile } from "@/lib/leads/sync"
 import { useOnboardingStore } from "@/lib/store/onboarding"
 
 const READING_STEPS = ["Reading your CV", "Finding your roles and dates", "Picking out your skills"]
@@ -43,6 +44,7 @@ export function CvStep() {
       return
     }
     complete("cv")
+    syncProfile("cv")
     if (embedded) {
       toast("Saved.")
       return embedded.onDone()
@@ -153,6 +155,7 @@ export function CvStep() {
               onClick={() => {
                 skipCv()
                 complete("cv")
+                syncProfile("cv")
                 router.push(stepHref("employment"))
               }}
             >

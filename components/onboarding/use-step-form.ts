@@ -7,6 +7,7 @@ import type { z } from "zod"
 import { issuesToErrors } from "@/lib/schemas/onboarding"
 import { nextStep, stepHref, type StepId } from "@/lib/onboarding/steps"
 import { useOnboardingStore } from "@/lib/store/onboarding"
+import { syncProfile } from "@/lib/leads/sync"
 import { useEmbedded } from "./embedded"
 
 /**
@@ -38,6 +39,7 @@ export function useStepForm<S extends z.ZodType>(step: StepId, schema: S, data: 
       return
     }
     complete(step)
+    syncProfile(step)
     if (embedded) {
       toast("Saved.")
       return embedded.onDone()

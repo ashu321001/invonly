@@ -15,6 +15,8 @@ type JoinState = {
   answers: EligibilityAnswers
   step: number
   account: { name: string; email: string; phone: string } | null
+  /** Random id of this person’s lead record; null until they sign up (and for demo data) */
+  leadId: string | null
 
   acceptInvite: (invite: Invite) => void
   applyWithoutInvite: () => void
@@ -22,6 +24,7 @@ type JoinState = {
   setStep: (step: number) => void
   resetAnswers: () => void
   saveAccount: (account: JoinState["account"]) => void
+  setLeadId: (leadId: string | null) => void
 }
 
 export const useJoinStore = create<JoinState>()(
@@ -32,6 +35,7 @@ export const useJoinStore = create<JoinState>()(
       answers: {},
       step: 0,
       account: null,
+      leadId: null,
 
       acceptInvite: (invite) => set({ path: "invite", invite }),
       applyWithoutInvite: () => set({ path: "apply", invite: null }),
@@ -39,6 +43,7 @@ export const useJoinStore = create<JoinState>()(
       setStep: (step) => set({ step }),
       resetAnswers: () => set({ answers: {}, step: 0 }),
       saveAccount: (account) => set({ account }),
+      setLeadId: (leadId) => set({ leadId }),
     }),
     {
       name: "invonly-join",

@@ -19,6 +19,8 @@ import { companyForDomain, useRecruiterHydrated, useRecruiterStore } from "@/lib
 import { useNow } from "@/lib/use-now"
 import type { CompanyStage, JobFunction } from "@/types/profile"
 import type { Company } from "@/types/recruiter"
+import { recordRecruiterLead } from "@/app/_actions/leads"
+import { newLeadId, quietly, readSource } from "@/lib/leads/client"
 
 const SECTORS = [
   "Fintech", "SaaS", "Commerce", "Consumer", "Healthtech", "Edtech", "Mobility", "Insurtech", "Developer tools",
@@ -141,7 +143,22 @@ export function RecruiterSignUp() {
         stageLabel: stageOptions.find((s) => s.value === company.stage)?.label ?? "",
         size: company.size,
       } satisfies Company)
-    signUp({ name: you.name.trim(), title: you.title.trim(), email: email.trim().toLowerCase(), hiresFor: you.hiresFor }, c)
+    const account = { name: you.name.trim(), title: you.title.trim(), email: email.trim().toLowerCase(), hiresFor: you.hiresFor }
+    signUp(account, c)
+
+    const leadId = newLeadId()
+    useRecruiterStore.getState().setLeadId(leadId)
+    quietly(() =>
+      recordRecruiterLead({
+        leadId,
+        name: account.name,
+        workEmail: account.email,
+        title: account.title,
+        hiresFor: account.hiresFor,
+        company: { name: c.name, domain: c.domain, sector: c.sector, stage: c.stage, size: c.size },
+        source: readSource(),
+      })
+    )
     router.push("/r/search")
   }
 

@@ -18,6 +18,8 @@ import { checkEligibility, isComplete } from "@/lib/eligibility"
 import { signUpSchema, type SignUpInput, type SignUpValues } from "@/lib/schemas/join"
 import { useJoinHydrated, useJoinStore } from "@/lib/store/join"
 import { cn } from "@/lib/utils"
+import { recordCandidateLead } from "@/app/_actions/leads"
+import { newLeadId, quietly, readSource } from "@/lib/leads/client"
 
 export function SignUpForm() {
   const hydrated = useJoinHydrated()
@@ -83,9 +85,34 @@ function AccountForm() {
     },
   })
 
-  async function onSubmit(values: SignUpValues) {
+  async function onSubmit(values: SignUpValues, event?: React.BaseSyntheticEvent) {
+    const form = event?.target instanceof HTMLFormElement ? event.target : null
+    const trap = form?.elements.namedItem("website")
+    const website = trap instanceof HTMLInputElement ? trap.value : ""
     await new Promise((r) => setTimeout(r, 800)) // simulated sign-up
     saveAccount({ name: values.name, email: values.email, phone: values.phone })
+
+    // Save the lead; the same id is reused if they come back and edit
+    const join = useJoinStore.getState()
+    const leadId = join.leadId ?? newLeadId()
+    join.setLeadId(leadId)
+    quietly(() =>
+      recordCandidateLead({
+        leadId,
+        name: values.name,
+        email: values.email,
+        phone: values.phone,
+        path: join.path,
+        inviteCode: join.invite?.code,
+        answers: {
+          experience: join.answers.experience,
+          discipline: join.answers.discipline,
+          location: join.answers.location,
+        },
+        source: readSource(),
+        website: website || undefined,
+      })
+    )
     toast.success("Account created. Let’s build your profile.")
     router.push("/onboarding/cv")
   }
@@ -109,6 +136,15 @@ function AccountForm() {
       </p>
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-10 grid gap-6">
+        {/* Spam trap: hidden from people and screen readers; bots fill it in */}
+        <input
+          type="text"
+          name="website"
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          className="absolute -left-[9999px] h-px w-px opacity-0"
+        />
         <Field id={ids.name} label="Full name" error={errors.name?.message}>
           <Input
             id={ids.name}

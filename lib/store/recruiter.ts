@@ -29,6 +29,8 @@ export type UnlockResult = { ok: true; free: boolean } | { ok: false; reason: "n
 
 type RecruiterState = {
   account: RecruiterAccount | null
+  /** Random id of this recruiter’s lead record; null for the demo recruiter */
+  leadId: string | null
   company: Company | null
   verification: "none" | "pending" | "verified"
   submittedAt: string | null
@@ -43,6 +45,7 @@ type RecruiterState = {
   filters: RecruiterFilters
 
   signUp: (account: RecruiterAccount, company: Company) => void
+  setLeadId: (leadId: string | null) => void
   approve: () => void
   choosePlan: (plan: Plan) => void
   buyCredits: (credits: number) => void
@@ -64,6 +67,7 @@ type RecruiterState = {
 
 const initial = {
   account: null,
+  leadId: null as string | null,
   company: null,
   verification: "none" as const,
   submittedAt: null,
@@ -91,6 +95,7 @@ export const useRecruiterStore = create<RecruiterState>()(
     (set, get) => ({
       ...initial,
 
+      setLeadId: (leadId) => set({ leadId }),
       signUp: (account, company) =>
         set({
           account,

@@ -19,7 +19,8 @@ import type { Verification } from "@/types/candidate"
 import { ReviewIntro } from "./review-frame"
 import { syncVerified } from "@/lib/leads/sync"
 import { showPreviewControls } from "./preview-controls"
-import { confirmWorkEmail, requestWorkEmailCode } from "@/app/_actions/account"
+import { adminSkipVerification, confirmWorkEmail, requestWorkEmailCode } from "@/app/_actions/account"
+import { useAccountStore } from "@/lib/store/account"
 
 type Kind = Verification["kind"]
 
@@ -54,6 +55,17 @@ export function VerifyFlow() {
   const [pending, setPending] = React.useState(false)
   // true once the server says real emails are on; the demo code is then refused
   const [live, setLive] = React.useState(false)
+  const isAdmin = useAccountStore((s) => s.me?.isAdmin ?? false)
+
+  async function skipAsAdmin() {
+    setPending(true)
+    const res = await adminSkipVerification().catch(() => null)
+    setPending(false)
+    if (!res || !res.ok) return toast(res ? res.error : "That didn’t work. Try again.")
+    verify({ kind: res.kind, domain: res.domain })
+    toast("Marked verified (admin test).")
+    router.push("/review")
+  }
   const now = useNow(1000)
 
   if (!submittedAt) {
@@ -207,6 +219,14 @@ export function VerifyFlow() {
                 <ShieldCheckIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
                 We never contact your employer, and they can’t see that you’re a member.
               </p>
+              {isAdmin && (
+                <div className="rounded-xl border border-dashed border-hairline-strong p-4 text-sm">
+                  <p className="text-fg-muted">Admin only: skip the code to test the review and decision flow.</p>
+                  <Button type="button" variant="outline" size="sm" className="mt-3" disabled={pending} onClick={skipAsAdmin}>
+                    Skip verification (admin test)
+                  </Button>
+                </div>
+              )}
             </div>
           </motion.form>
         ) : (

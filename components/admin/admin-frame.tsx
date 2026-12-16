@@ -9,6 +9,18 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useAccountReady, useAccountStore } from "@/lib/store/account"
 import { cn } from "@/lib/utils"
+import type { Me } from "@/lib/account/types"
+
+/** Where the admin's own candidate journey stands */
+function candidateHref(me: Me): string {
+  const c = me.candidate
+  if (!c) return "/join/eligibility"
+  if (c.decision === "accepted") return "/home"
+  if (c.decision === "waitlist") return "/decision/waitlist"
+  if (c.decision === "not_now") return "/decision/not-now"
+  if (c.submittedAt) return c.verification ? "/review" : "/verify"
+  return "/onboarding"
+}
 
 const nav = [
   { href: "/admin", label: "Applications" },
@@ -49,7 +61,12 @@ export function AdminFrame({ children }: { children: React.ReactNode }) {
             </nav>
           )}
           <div className="ml-auto flex items-center gap-3">
-            {me?.isAdmin && <span className="hidden text-sm text-fg-muted sm:inline">{me.email}</span>}
+            {me?.isAdmin && <span className="hidden text-sm text-fg-muted lg:inline">{me.email}</span>}
+            {me?.isAdmin && (
+              <Button asChild variant="ghost" size="sm">
+                <Link href={candidateHref(me)}>View as candidate</Link>
+              </Button>
+            )}
             <SignOutButton />
           </div>
         </div>

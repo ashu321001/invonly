@@ -316,6 +316,29 @@ export async function confirmWorkEmail(email: string, code: string): Promise<{ o
   return { ok: true, kind: payload.kind, domain: email.trim().toLowerCase().split("@")[1] ?? "" }
 }
 
+/**
+ * Admins can mark their own application verified, to test the review flow
+ * before emails reach work addresses. Never available to anyone else.
+ */
+export async function adminSkipVerification(): Promise<{ ok: true; kind: "work"; domain: string } | Fail> {
+  if (mode() !== "live") return fail("Not available here.")
+  const account = await currentAccount()
+  if (!account || !isAdminEmail(account.email)) return fail("Admins only.")
+  const lead = await candidateLeadFor(account)
+  if (!lead) return fail("Create your candidate profile first.")
+  if (!lead.submitted_at) return fail("Submit your profile first.")
+  const at = new Date().toISOString()
+  const domain = account.email.split("@")[1] ?? ""
+  const db = getSupabase()!
+  const { error } = await db
+    .from("candidate_leads")
+    .update({ verified_at: at, verified_email: account.email, verification_kind: "work", updated_at: at })
+    .eq("id", lead.id)
+  if (error) return fail("We couldn’t save that. Please try again.")
+  await db.from("candidate_leads").update({ status: "verified" }).eq("id", lead.id).in("status", ["signed_up", "onboarding", "submitted"])
+  return { ok: true, kind: "work", domain }
+}
+
 /* ---------------- Recruiter sign-up ---------------- */
 
 export async function requestRecruiterCode(email: string): Promise<{ ok: true; live: boolean } | Fail> {

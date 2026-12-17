@@ -1,3 +1,8 @@
+import type { Metadata } from "next"
+
+// Signed-in areas: keep them out of search results
+export const metadata: Metadata = { robots: { index: false, follow: false } }
+
 import { Suspense } from "react"
 import { RecruiterFrame } from "@/components/recruiter/recruiter-frame"
 

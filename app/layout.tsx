@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { LeadSource } from "@/components/lead-source";
 import { AccountSync } from "@/components/account-sync";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 // Satoshi by the Indian Type Foundry (ITF Free Font License, see app/fonts)
@@ -24,12 +25,40 @@ const mono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
   title: {
-    default: "InvOnly — The premium candidate portal",
+    default: "InvOnly · Get found by verified recruiters in India",
     template: "%s · InvOnly",
   },
-  description:
-    "The premium candidate portal for India's top product and engineering talent. Verified profiles, searched only by verified recruiters. Your contact details stay private until you're unlocked.",
+  description: SITE_DESCRIPTION,
+  keywords: [
+    "premium jobs India",
+    "verified recruiters",
+    "candidate portal",
+    "get headhunted",
+    "tech jobs India",
+    "product manager jobs",
+    "software engineer jobs",
+    "jobs in Bengaluru",
+    "Instahyre alternative",
+    "confidential job search",
+  ],
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "en_IN",
+    title: "InvOnly · Get found by verified recruiters",
+    description: SITE_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "InvOnly · Get found by verified recruiters",
+    description: SITE_DESCRIPTION,
+  },
+  // Set GOOGLE_SITE_VERIFICATION in Vercel to prove ownership to Search Console
+  verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {

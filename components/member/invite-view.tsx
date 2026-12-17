@@ -108,7 +108,7 @@ export function InviteView() {
 function CodeRow({ code, base, from }: { code: MyInvites["codes"][number]; base: string; from?: string }) {
   const used = code.uses >= code.maxUses
   const link = `${base}?code=${code.code}`
-  const message = `${from ? `${from} invited you to` : "You’re invited to"} InvOnly, the premium candidate portal for product and engineering talent. Use code ${code.code}: ${link}`
+  const message = `${from ? `${from} invited you to` : "You’re invited to"} InvOnly, the premium candidate portal for India’s top professionals. Use code ${code.code}: ${link}`
   const [copied, setCopied] = React.useState(false)
 
   async function copy() {

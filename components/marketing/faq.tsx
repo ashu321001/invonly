@@ -1,6 +1,6 @@
 import { PlusIcon } from "lucide-react"
 
-const faqs = [
+export const faqs = [
   {
     q: "Is it really free?",
     a: "Yes. Members never pay, for anything. Recruiters pay a subscription to search the pool and use credits to unlock profiles, so the pool stays small and worth their time.",

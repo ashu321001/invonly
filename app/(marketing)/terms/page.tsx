@@ -4,6 +4,7 @@ import { Clause, CONTACT_EMAIL, LegalPage } from "@/components/legal/legal-page"
 export const metadata: Metadata = {
   title: "Terms of Use",
   description: "The rules for candidates and recruiters on InvOnly.",
+  alternates: { canonical: "/terms" },
 }
 
 export default function TermsPage() {
@@ -14,7 +15,7 @@ export default function TermsPage() {
     >
       <Clause title="1. The service">
         <p>
-          InvOnly is a portal where reviewed product and engineering professionals keep a profile, and verified
+          InvOnly is a portal where reviewed professionals keep a profile, and verified
           recruiters search it. We don’t post jobs, and we don’t guarantee interviews, offers or hires. By using
           invonly.in you agree to these terms and to our{" "}
           <a href="/privacy" className="text-lime underline underline-offset-4">Privacy Policy</a>.

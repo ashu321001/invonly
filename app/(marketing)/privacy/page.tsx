@@ -4,6 +4,7 @@ import { Clause, CONTACT_EMAIL, LegalPage } from "@/components/legal/legal-page"
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description: "What InvOnly collects, who sees it, and how to delete it.",
+  alternates: { canonical: "/privacy" },
 }
 
 export default function PrivacyPage() {
@@ -14,7 +15,7 @@ export default function PrivacyPage() {
     >
       <Clause title="1. Who we are">
         <p>
-          InvOnly (“we”) runs invonly.in, a portal where product and engineering professionals keep a verified profile
+          InvOnly (“we”) runs invonly.in, a portal where professionals keep a verified profile
           that verified recruiters can search. For anything about your data, write to{" "}
           <a href={`mailto:${CONTACT_EMAIL}`} className="text-lime underline underline-offset-4">{CONTACT_EMAIL}</a>. This
           address is also our grievance contact.

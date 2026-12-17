@@ -1,16 +1,52 @@
+import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowRightIcon, BanIcon, BellRingIcon, CheckIcon, LockIcon, ShieldCheckIcon, SparklesIcon } from "lucide-react"
 import { ProfileCard } from "@/components/brand/profile-card"
 import { FadeIn, Stagger, StaggerItem } from "@/components/motion/fade-in"
-import { Faq } from "@/components/marketing/faq"
+import { Faq, faqs } from "@/components/marketing/faq"
+import { JsonLd } from "@/components/seo/json-ld"
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site"
 import { LiveActivity } from "@/components/marketing/live-activity"
 import { SiteFooter } from "@/components/marketing/site-footer"
 import { SiteHeader } from "@/components/marketing/site-header"
 import { Button } from "@/components/ui/button"
 import { sampleCards } from "@/data/sample-candidates"
 
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+}
+
+const structuredData = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: `${SITE_URL}/logo.png`,
+    description: SITE_DESCRIPTION,
+    email: "hello@invonly.in",
+    areaServed: "IN",
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_NAME,
+    url: SITE_URL,
+    inLanguage: "en-IN",
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  },
+]
+
 const steps = [
-  { title: "Apply to the portal", body: "Three quick questions, then a ten-minute profile. Your CV fills most of it in. An invite code is optional." },
+  { title: "Create your profile", body: "About three minutes: your work and what you want. Add your CV if you like. An invite code is optional." },
   { title: "Verified, then reviewed by a person", body: "Confirm your work email. We review every profile, usually within 72 hours." },
   { title: "Matched both ways", body: "You only appear in searches that fit your roles, locations, pay and notice, at companies you’d consider." },
   { title: "See every unlock", body: "When a verified recruiter unlocks your contact details, you see who, from where, and when." },
@@ -34,6 +70,7 @@ function Ctas({ center = false }: { center?: boolean }) {
 export default function LandingPage() {
   return (
     <>
+      <JsonLd data={structuredData} />
       <SiteHeader />
       <main className="flex-1 overflow-x-clip">
         {/* Hero */}
@@ -50,8 +87,8 @@ export default function LandingPage() {
                 Candidate portal · verified members only
               </p>
               <h1 className="mt-6 font-display text-display">
-                The premium candidate portal for India’s top{" "}
-                <span className="text-lime">product &amp; engineering</span> talent.
+                The premium candidate portal for India’s{" "}
+                <span className="text-lime">top professionals</span>.
               </h1>
               <p className="mt-6 max-w-[34rem] text-lede text-fg-soft">
                 Build one verified profile. Get found by verified recruiters for roles that match your pay, location and

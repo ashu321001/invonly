@@ -18,10 +18,15 @@ import { SearchPreview } from "@/components/recruiter/search-preview"
 import { Button } from "@/components/ui/button"
 import { creditPacks, formatRupees, plans } from "@/data/plans"
 
+const hireDescription =
+  "Verified top talent who actually want your role. Search a reviewed, work-verified talent pool free, and pay only to unlock contact details."
+
 export const metadata: Metadata = {
-  title: "For recruiters",
-  description:
-    "Verified top talent who actually want your role. Search a reviewed, work-verified pool of product and engineering talent, free. Pay only to unlock contact details.",
+  title: "Hire verified talent who want your role",
+  description: hireDescription,
+  alternates: { canonical: "/hire" },
+  openGraph: { title: "InvOnly for recruiters · Verified talent who want your role", description: hireDescription, url: "/hire" },
+  twitter: { card: "summary_large_image", title: "InvOnly for recruiters", description: hireDescription },
 }
 
 const proof = [
@@ -80,7 +85,7 @@ export default function HirePage() {
                 Verified top talent who <span className="text-lime">actually want</span> your role.
               </h1>
               <p className="mt-6 max-w-xl text-[1.0625rem] leading-relaxed text-fg-soft md:text-lg">
-                A reviewed, work-verified pool of product and engineering people, in India and abroad. Search and read
+                A reviewed, work-verified pool of professionals, in India and abroad. Search and read
                 profiles free. Unlock contact details only for the people who fit.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">

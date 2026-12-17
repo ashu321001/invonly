@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { ArrowLeftIcon, ArrowRightIcon, Loader2Icon } from "lucide-react"
 import { Eyebrow } from "@/components/brand/eyebrow"
 import { Button } from "@/components/ui/button"
-import { prevStep, stepHref, STEPS, type StepId } from "@/lib/onboarding/steps"
+import { isCoreStep, prevStep, stepHref, STEPS, type StepId } from "@/lib/onboarding/steps"
 import { useOnboardingStore } from "@/lib/store/onboarding"
 import { useEmbedded } from "./embedded"
 
@@ -31,8 +31,8 @@ export function StepIntro({
   }
   return (
     <header className="mb-10">
-      <Eyebrow className="hidden lg:flex">
-        Step {index + 1} of {STEPS.length}
+      <Eyebrow className={isCoreStep(step) ? "hidden lg:flex" : undefined} tone={isCoreStep(step) ? undefined : "accent"}>
+        {isCoreStep(step) ? `Step ${index + 1} of ${STEPS.length + 1}` : "Optional · makes your profile stronger"}
       </Eyebrow>
       <h1 className="font-display text-h1 lg:mt-4">{title}</h1>
       {children && <div className="mt-4 text-lede text-ink-soft">{children}</div>}
@@ -62,7 +62,7 @@ export function StepFooter({
   const setReturnTo = useOnboardingStore((s) => s.setReturnTo)
   const prev = prevStep(step)
   // Editing one section from the member profile
-  const label = returnTo ? "Save changes" : continueLabel
+  const label = returnTo ? "Save changes" : !isCoreStep(step) && continueLabel === "Continue" ? "Save" : continueLabel
   const tone = returnTo ? "default" : variant
   if (embedded) {
     return (
@@ -94,6 +94,10 @@ export function StepFooter({
           <Button variant="ghost" onClick={() => router.push(stepHref(prev))}>
             <ArrowLeftIcon /> Back
           </Button>
+        ) : !isCoreStep(step) ? (
+          <Button variant="ghost" onClick={() => (window.history.length > 1 ? router.back() : router.push("/review"))}>
+            Cancel
+          </Button>
         ) : (
           <span />
         )}
@@ -102,7 +106,7 @@ export function StepFooter({
           <Button variant={tone} size="lg" onClick={onContinue} disabled={pending} className="min-w-36">
             {pending ? <Loader2Icon className="animate-spin" /> : null}
             {label}
-            {!pending && <ArrowRightIcon />}
+            {!pending && isCoreStep(step) && <ArrowRightIcon />}
           </Button>
         </div>
       </div>

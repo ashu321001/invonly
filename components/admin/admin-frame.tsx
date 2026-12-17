@@ -14,7 +14,7 @@ import type { Me } from "@/lib/account/types"
 /** Where the admin's own candidate journey stands */
 function candidateHref(me: Me): string {
   const c = me.candidate
-  if (!c) return "/join/eligibility"
+  if (!c) return "/join"
   if (c.decision === "accepted") return "/home"
   if (c.decision === "waitlist") return "/decision/waitlist"
   if (c.decision === "not_now") return "/decision/not-now"

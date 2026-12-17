@@ -5,6 +5,7 @@ import { mode } from "@/lib/server/env"
 import { currentAccount } from "@/lib/server/auth"
 import { notifyAdmins, sendEmail } from "@/lib/server/email"
 import { alertTelegram } from "@/lib/server/telegram"
+import { functionLabels } from "@/lib/format-labels"
 import { logError } from "@/lib/server/alert"
 import {
   candidateLeadSchema,
@@ -107,6 +108,17 @@ export async function syncCandidateProfile(input: ProfileSyncInput, submitted = 
   }
 
   const at = now()
+  // Searchable summary columns, from the profile itself
+  const snap = (v.profile ?? {}) as {
+    employment?: { title?: string; company?: string; function?: string; totalYears?: number }
+    preferences?: { cities?: string[] }
+  }
+  const years = snap.employment?.totalYears
+  const summary = {
+    ...(typeof years === "number" ? { experience: years === 0 ? "Under 1 yr" : `${years}${years >= 25 ? "+" : ""} yrs` } : {}),
+    ...(snap.employment?.function ? { discipline: String(snap.employment.function).slice(0, 40) } : {}),
+    ...(snap.preferences?.cities?.length ? { location: snap.preferences.cities.slice(0, 5).join(", ").slice(0, 200) } : {}),
+  }
   const profile = await db
     .from("candidate_profiles")
     .upsert({ lead_id: v.leadId, profile: v.profile, updated_at: at })
@@ -118,6 +130,7 @@ export async function syncCandidateProfile(input: ProfileSyncInput, submitted = 
       updated_at: at,
       last_step: v.step,
       completed_steps: v.completedSteps,
+      ...summary,
       ...(submitted ? { submitted_at: at } : {}),
     })
     .eq("id", v.leadId)
@@ -133,13 +146,16 @@ export async function syncCandidateProfile(input: ProfileSyncInput, submitted = 
   if (status.error) return fail("profile", status.error)
 
   if (submitted) {
-    const p = (v.profile ?? {}) as { employment?: { title?: string; company?: string } }
+    const p = snap
     const mins = Math.round((Date.now() - new Date(lead.data.created_at as string).getTime()) / 60000)
     alertTelegram(
       "📝 Profile submitted for review",
       [
         ["Name", lead.data.name],
         ["Role", [p.employment?.title, p.employment?.company].filter(Boolean).join(" at ") || null],
+        ["Field", summary.discipline ? (functionLabels as Record<string, string>)[summary.discipline] ?? summary.discipline : null],
+        ["Experience", summary.experience ?? null],
+        ["Wants", summary.location ?? null],
         ["Onboarding took", mins < 120 ? `${mins} min` : `${Math.round(mins / 60)} h`],
       ],
       `/admin/candidates/${v.leadId}`

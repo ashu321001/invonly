@@ -51,7 +51,7 @@ async function structured<S extends z.ZodType>(
 export const cvExtractSchema = z.object({
   currentTitle: z.string().describe("Current job title, or empty string"),
   currentCompany: z.string().describe("Current employer, or empty string"),
-  function: z.enum(["product", "engineering", "data-ml", "eng-management", "other"]),
+  function: z.enum(["product", "engineering", "data-ml", "eng-management", "design", "marketing", "sales", "operations", "finance", "hr", "other"]),
   startedMonth: z.number().int().min(0).max(12).describe("Month the current role started, 1-12, or 0 if unknown"),
   startedYear: z.number().int().min(0).max(2100).describe("Year the current role started, or 0 if unknown"),
   totalYears: z.number().int().min(0).max(50).describe("Total years of full-time work experience"),

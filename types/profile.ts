@@ -2,7 +2,8 @@
 
 export type MonthYear = { month: number; year: number }
 
-export type JobFunction = "product" | "engineering" | "data-ml" | "eng-management"
+/** Open to every field, like Instahyre; the review decides who joins */
+export type JobFunction = "product" | "engineering" | "data-ml" | "eng-management" | "design" | "marketing" | "sales" | "operations" | "finance" | "hr" | "other"
 
 export type CvFile = { name: string; size: number; uploadedAt: string } | null
 

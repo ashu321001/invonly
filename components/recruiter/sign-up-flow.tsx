@@ -18,6 +18,7 @@ import { DEMO_OTP, isPersonalDomain, RESEND_SECONDS } from "@/lib/review"
 import { companyForDomain, useRecruiterHydrated, useRecruiterStore } from "@/lib/store/recruiter"
 import { useNow } from "@/lib/use-now"
 import type { CompanyStage, JobFunction } from "@/types/profile"
+import { functionOptions } from "@/lib/format-labels"
 import type { Company } from "@/types/recruiter"
 import { recordRecruiterLead } from "@/app/_actions/leads"
 import { newLeadId, quietly, readSource } from "@/lib/leads/client"
@@ -35,12 +36,7 @@ const stageOptions: { value: CompanyStage; label: string; description?: string }
   { value: "listed", label: "Listed company" },
   { value: "gcc", label: "Global company’s India centre" },
 ]
-const hireOptions: { value: JobFunction; label: string }[] = [
-  { value: "engineering", label: "Engineering" },
-  { value: "product", label: "Product" },
-  { value: "data-ml", label: "Data and ML" },
-  { value: "eng-management", label: "Engineering leaders" },
-]
+const hireOptions: { value: JobFunction; label: string }[] = functionOptions.filter((o) => o.value !== "other")
 
 type Step = "email" | "code" | "company" | "you"
 const ORDER: Step[] = ["email", "code", "company", "you"]

@@ -13,6 +13,13 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async redirects() {
+    // The join flow is one page now; old links (and their ?code=) still work
+    return [
+      { source: "/join/eligibility", destination: "/join", permanent: false },
+      { source: "/join/sign-up", destination: "/join", permanent: false },
+    ]
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }]
   },

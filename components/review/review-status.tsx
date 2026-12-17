@@ -176,7 +176,7 @@ export function ReviewStatus() {
           </li>
         </ol>
         <Button asChild variant="outline" className="mt-2 w-fit">
-          <Link href="/onboarding/cv">Edit your profile</Link>
+          <Link href="/onboarding/work">Edit your profile</Link>
         </Button>
       </section>
     </div>

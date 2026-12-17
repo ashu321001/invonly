@@ -5,29 +5,49 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Controller, useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { ArrowRightIcon, Loader2Icon } from "lucide-react"
+import { ArrowRightIcon, CheckIcon, Loader2Icon } from "lucide-react"
 import { toast } from "sonner"
 import { Eyebrow } from "@/components/brand/eyebrow"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
-import { checkEligibility, isComplete } from "@/lib/eligibility"
+import { DEMO_INVITE_CODE, findInvite, inviteCodeBody } from "@/data/invites"
 import { signUpSchema, type SignUpInput, type SignUpValues } from "@/lib/schemas/join"
 import { useJoinHydrated, useJoinStore } from "@/lib/store/join"
+import { useAccountStore } from "@/lib/store/account"
 import { cn } from "@/lib/utils"
 import { recordCandidateLead } from "@/app/_actions/leads"
 import { completeCandidateSignup, startCandidateSignup } from "@/app/_actions/account"
+import { checkInviteCode } from "@/app/_actions/invites"
 import { CodeForm } from "@/components/auth/code-form"
 import type { SignupInput } from "@/lib/leads/schemas"
 import { newLeadId, quietly, readSource } from "@/lib/leads/client"
+import type { Invite } from "@/types"
 
-export function SignUpForm() {
+const FIRST_STEP = "/onboarding/work"
+const noop = () => () => {}
+
+type CodeStatus = { kind: "idle" } | { kind: "checking" } | { kind: "ok"; invite: Invite } | { kind: "error"; message: string }
+
+/** Check an invite code: in the database when it’s on, else against the demo codes. */
+async function lookUp(code: string): Promise<CodeStatus> {
+  const full = `IO-${code}`
+  const res = await checkInviteCode(full).catch(() => null)
+  let found: Invite | undefined
+  if (res?.ok && res.live) {
+    found = res.status === "unknown" || !res.inviter ? undefined : { code: full, status: res.status, inviter: res.inviter }
+  } else {
+    found = findInvite(full)
+  }
+  if (!found) return { kind: "error", message: "We don’t recognise that code. Check it, or leave it blank." }
+  if (found.status === "used") return { kind: "error", message: "That code has already been used. Leave it blank to join anyway." }
+  return { kind: "ok", invite: found }
+}
+
+export function JoinForm() {
   const hydrated = useJoinHydrated()
-  const answers = useJoinStore((s) => s.answers)
-
   if (!hydrated) {
     return (
       <div className="grid gap-4" aria-busy="true" aria-label="Loading">
@@ -38,31 +58,13 @@ export function SignUpForm() {
       </div>
     )
   }
-
-  // Eligibility comes first; send people back gently rather than redirecting
-  if (!isComplete(answers) || checkEligibility(answers).length > 0) {
-    return (
-      <section>
-        <Eyebrow rule>One step first</Eyebrow>
-        <h1 className="mt-6 font-display text-h1">Start with three quick questions.</h1>
-        <p className="mt-4 text-lede text-ink-soft">
-          They check InvOnly is right for you before you create an account. Under a minute.
-        </p>
-        <Button asChild size="lg" className="mt-10">
-          <Link href="/join/eligibility">
-            Begin <ArrowRightIcon />
-          </Link>
-        </Button>
-      </section>
-    )
-  }
-
   return <AccountForm />
 }
 
 function AccountForm() {
   const router = useRouter()
-  const { invite, account, saveAccount } = useJoinStore()
+  const { invite, account, saveAccount, acceptInvite, applyWithoutInvite } = useJoinStore()
+  const demo = useAccountStore((s) => s.me?.mode === "demo")
   const [pending, setPending] = React.useState<SignupInput | null>(null)
   const [serverError, setServerError] = React.useState<string>()
   const ids = {
@@ -70,6 +72,54 @@ function AccountForm() {
     email: React.useId(),
     phone: React.useId(),
     consent: React.useId(),
+    code: React.useId(),
+  }
+
+  // A shared link like /join?code=IO-AB12 fills in the code
+  const shared = React.useSyncExternalStore(
+    noop,
+    () => inviteCodeBody(new URLSearchParams(window.location.search).get("code") ?? ""),
+    () => ""
+  )
+  const [typed, setTyped] = React.useState<string | null>(null)
+  const code = typed ?? (shared || (invite ? inviteCodeBody(invite.code) : ""))
+  const wantsCode = React.useSyncExternalStore(noop, () => window.location.hash === "#invite", () => false)
+  const [codeOpen, setCodeOpen] = React.useState(false)
+  const showCode = codeOpen || wantsCode || code.length > 0
+  const [codeStatus, setCodeStatus] = React.useState<CodeStatus>(
+    invite && !typed ? { kind: "ok", invite } : { kind: "idle" }
+  )
+
+  // Check a shared code as soon as the page opens
+  React.useEffect(() => {
+    if (!shared || typed !== null || (invite && inviteCodeBody(invite.code) === shared)) return
+    let cancelled = false
+    lookUp(shared).then((s) => {
+      if (cancelled) return
+      setCodeStatus(s)
+      if (s.kind === "ok") acceptInvite(s.invite)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [shared, typed, invite, acceptInvite])
+
+  async function checkCode(): Promise<boolean> {
+    if (!code) {
+      applyWithoutInvite()
+      setCodeStatus({ kind: "idle" })
+      return true
+    }
+    if (codeStatus.kind === "ok" && inviteCodeBody(codeStatus.invite.code) === code) return true
+    if (code.length < 4) {
+      setCodeStatus({ kind: "error", message: "Invite codes have four characters after IO-." })
+      return false
+    }
+    setCodeStatus({ kind: "checking" })
+    const s = await lookUp(code)
+    setCodeStatus(s)
+    if (s.kind === "ok") acceptInvite(s.invite)
+    return s.kind === "ok"
   }
 
   const {
@@ -92,6 +142,10 @@ function AccountForm() {
     const trap = form?.elements.namedItem("website")
     const website = trap instanceof HTMLInputElement ? trap.value : ""
     setServerError(undefined)
+    if (!(await checkCode())) {
+      document.getElementById(ids.code)?.focus()
+      return
+    }
     const join = useJoinStore.getState()
     const details: SignupInput = {
       name: values.name,
@@ -99,7 +153,7 @@ function AccountForm() {
       phone: values.phone,
       path: join.path,
       inviteCode: join.invite?.code,
-      answers: { experience: join.answers.experience, discipline: join.answers.discipline, location: join.answers.location },
+      answers: {},
       source: readSource(),
       website: website || undefined,
     }
@@ -113,25 +167,9 @@ function AccountForm() {
     // Sign-in off: save the lead straight away; the same id is reused if they come back and edit
     const leadId = join.leadId ?? newLeadId()
     join.setLeadId(leadId)
-    quietly(() =>
-      recordCandidateLead({
-        leadId,
-        name: values.name,
-        email: values.email,
-        phone: values.phone,
-        path: join.path,
-        inviteCode: join.invite?.code,
-        answers: {
-          experience: join.answers.experience,
-          discipline: join.answers.discipline,
-          location: join.answers.location,
-        },
-        source: readSource(),
-        website: website || undefined,
-      })
-    )
-    toast.success("Account created. Let’s build your profile.")
-    router.push("/onboarding/cv")
+    quietly(() => recordCandidateLead({ ...details, leadId }))
+    toast.success("Account created. Two quick screens and you’re done.")
+    router.push(FIRST_STEP)
   }
 
   if (pending) {
@@ -145,11 +183,11 @@ function AccountForm() {
           <CodeForm
             email={pending.email}
             submitLabel="Create account"
-            onVerify={async (code) => {
-              const done = await completeCandidateSignup(pending.email, code)
+            onVerify={async (c) => {
+              const done = await completeCandidateSignup(pending.email, c)
               if (!done.ok) return done.error
               useJoinStore.getState().setLeadId(done.leadId)
-              toast.success("Account created. Let’s build your profile.")
+              toast.success("Account created. Two quick screens and you’re done.")
               window.location.assign(done.next)
             }}
             onResend={async () => {
@@ -163,22 +201,19 @@ function AccountForm() {
     )
   }
 
-  const describedBy = (field: keyof SignUpInput, hint?: string) =>
+  const describedBy = (field: "name" | "email" | "phone", hint?: string) =>
     [errors[field] ? `${ids[field]}-error` : null, hint].filter(Boolean).join(" ") || undefined
+  const inviter = codeStatus.kind === "ok" ? codeStatus.invite.inviter : null
 
   return (
     <section>
-      {invite && (
-        <Badge variant="secondary" className="mb-5">
-          Invited by {invite.inviter.name}
-        </Badge>
-      )}
       <Eyebrow rule tone="accent">
-        You’re eligible
+        {inviter ? `Invited by ${inviter.name}` : "Free for candidates, always"}
       </Eyebrow>
-      <h1 className="mt-6 font-display text-h1">Create your account.</h1>
+      <h1 className="mt-6 font-display text-h1">Create your profile.</h1>
       <p className="mt-4 text-lede text-ink-soft">
-        Next we’ll ask about your work, one topic at a time. Everything saves as you go.
+        About three minutes. Verified recruiters find you; your contact details stay locked until one unlocks you,
+        and you see every company that does.
       </p>
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-10 grid gap-6">
@@ -202,12 +237,7 @@ function AccountForm() {
           />
         </Field>
 
-        <Field
-          id={ids.email}
-          label="Email"
-          hint="Personal email is best. We’ll confirm your workplace separately."
-          error={errors.email?.message}
-        >
+        <Field id={ids.email} label="Email" hint="We’ll send a 6-digit code to confirm it." error={errors.email?.message}>
           <Input
             id={ids.email}
             type="email"
@@ -223,7 +253,7 @@ function AccountForm() {
         <Field
           id={ids.phone}
           label="Mobile number"
-          hint="Only for account security. We never call you about jobs."
+          hint="Shared only with recruiters who unlock you. Never shown in search."
           error={errors.phone?.message}
         >
           <div className="relative">
@@ -247,6 +277,65 @@ function AccountForm() {
           </div>
         </Field>
 
+        {showCode ? (
+          <div className="grid gap-2">
+            <Label htmlFor={ids.code}>
+              Invite code <span className="font-normal text-ink-muted">(optional)</span>
+            </Label>
+            <div className="relative">
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center tracking-[0.12em] text-ink-muted"
+              >
+                IO-
+              </span>
+              <Input
+                id={ids.code}
+                value={code}
+                onChange={(e) => {
+                  setTyped(inviteCodeBody(e.target.value))
+                  setCodeStatus({ kind: "idle" })
+                }}
+                onBlur={() => {
+                  if (code.length === 4) void checkCode()
+                }}
+                placeholder="XXXX"
+                autoComplete="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+                className="pl-12 tracking-[0.12em]"
+                aria-invalid={codeStatus.kind === "error" || undefined}
+                aria-describedby={`${ids.code}-msg`}
+              />
+              {codeStatus.kind === "checking" && (
+                <Loader2Icon className="absolute top-1/2 right-3.5 size-4 -translate-y-1/2 animate-spin text-ink-muted" />
+              )}
+              {codeStatus.kind === "ok" && (
+                <CheckIcon className="absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-positive" />
+              )}
+            </div>
+            <p
+              id={`${ids.code}-msg`}
+              role={codeStatus.kind === "error" ? "alert" : undefined}
+              className={cn("text-sm", codeStatus.kind === "error" ? "text-destructive" : "text-ink-muted")}
+            >
+              {codeStatus.kind === "error"
+                ? codeStatus.message
+                : codeStatus.kind === "ok"
+                  ? `Invited by ${codeStatus.invite.inviter.name}. Invited profiles are reviewed first.`
+                  : "From a member’s invite. Invited profiles are reviewed first."}
+            </p>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setCodeOpen(true)}
+            className="w-fit text-sm text-fg-soft underline decoration-fg-muted/50 underline-offset-4 hover:text-fg"
+          >
+            Have an invite code?
+          </button>
+        )}
+
         <div className="grid gap-2">
           <div className="flex items-start gap-3">
             <Controller
@@ -267,8 +356,7 @@ function AccountForm() {
             <Label htmlFor={ids.consent} className="block text-[0.9375rem] leading-relaxed font-normal text-ink-soft">
               I agree to the{" "}
               <a href="/terms" target="_blank" className="text-fg underline underline-offset-4">Terms</a> and{" "}
-              <a href="/privacy" target="_blank" className="text-fg underline underline-offset-4">Privacy Policy</a>, and to
-              InvOnly keeping my email and phone number locked until a verified recruiter unlocks my profile.
+              <a href="/privacy" target="_blank" className="text-fg underline underline-offset-4">Privacy Policy</a>.
             </Label>
           </div>
           {errors.consent && (
@@ -283,18 +371,29 @@ function AccountForm() {
             {serverError}
           </p>
         )}
-        <Button type="submit" size="lg" className="mt-2 w-full sm:w-fit" disabled={isSubmitting}>
+        <Button type="submit" size="lg" className="mt-2 w-full" disabled={isSubmitting}>
           {isSubmitting ? (
             <>
               <Loader2Icon className="animate-spin" /> Creating your account
             </>
           ) : (
             <>
-              Create account <ArrowRightIcon />
+              Create my profile <ArrowRightIcon />
             </>
           )}
         </Button>
-        <p className="text-sm text-ink-muted">Free, always. We never charge you for a job.</p>
+        <p className="text-center text-sm text-ink-muted">
+          Already a member?{" "}
+          <Link href="/login" className="text-fg underline underline-offset-4">
+            Sign in
+          </Link>
+        </p>
+        {demo && (
+          <p className="rounded-input border border-dashed border-ink/20 px-4 py-3 text-sm text-ink-muted">
+            Preview: try <span className="font-medium text-ink">{DEMO_INVITE_CODE}</span> for a working invite, or{" "}
+            <span className="font-medium text-ink">IO-7K2M</span> to see a used one.
+          </p>
+        )}
       </form>
     </section>
   )

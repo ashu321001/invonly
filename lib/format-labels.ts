@@ -22,7 +22,17 @@ export const functionLabels: Record<JobFunction, string> = {
   engineering: "Engineering",
   "data-ml": "Data and ML",
   "eng-management": "Engineering management",
+  design: "Design",
+  marketing: "Marketing",
+  sales: "Sales and business development",
+  operations: "Operations and strategy",
+  finance: "Finance",
+  hr: "HR and people",
+  other: "Something else",
 }
+
+/** For choice lists, in the order people expect */
+export const functionOptions = (Object.keys(functionLabels) as JobFunction[]).map((value) => ({ value, label: functionLabels[value] }))
 
 export const statusLabels: Record<SearchStatus, string> = {
   active: "Actively looking",

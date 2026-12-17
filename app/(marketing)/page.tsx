@@ -20,12 +20,12 @@ function Ctas({ center = false }: { center?: boolean }) {
   return (
     <div className={`flex flex-col gap-3 sm:flex-row ${center ? "sm:justify-center" : ""}`}>
       <Button asChild size="lg">
-        <Link href="/join/eligibility">
+        <Link href="/join">
           Apply to join <ArrowRightIcon />
         </Link>
       </Button>
       <Button asChild size="lg" variant="outline">
-        <Link href="/join">I have an invite code</Link>
+        <Link href="/join#invite">I have an invite code</Link>
       </Button>
     </div>
   )

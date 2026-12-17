@@ -31,7 +31,7 @@ const PLACES = [
   ["London", "Remote (anywhere)"], ["Bengaluru", "Hyderabad", "Pune"], ["Noida", "Gurgaon"], ["Kochi", "Remote (India)"],
   ["Berlin", "Amsterdam"], ["Toronto", "Remote (anywhere)"],
 ]
-const SKILLS: Record<JobFunction, string[]> = {
+const SKILLS: Partial<Record<JobFunction, string[]>> = {
   engineering: [
     "Java", "Go", "Python", "TypeScript", "Kotlin", "React", "Node.js", "Spring Boot", "PostgreSQL", "Kafka",
     "Kubernetes", "AWS", "System design", "Distributed systems", "Microservices", "Payments", "Android", "iOS",
@@ -94,7 +94,7 @@ function build(i: number, today: number): CandidateRecord {
   const name = `${first} ${last}`
   const employer = pick(companies)
   const title = titleFor(fn, years)
-  const skills = [...SKILLS[fn]].sort(() => r() - 0.5).slice(0, 5 + Math.floor(r() * 4))
+  const skills = [...(SKILLS[fn] ?? [])].sort(() => r() - 0.5).slice(0, 5 + Math.floor(r() * 4))
   const expected = expectedFor(years, fn)
   const minimum = Math.round(expected * 0.88)
   const roleChoices = roleOptions[fn]

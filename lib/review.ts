@@ -111,13 +111,24 @@ export function completeness(p: Profile, verification?: Verification | null) {
   const step = (id: StepId) => stepHref(id)
   const items: CompletenessItem[] = [
     { label: "Email verified", done: !!verification, href: "/verify", weight: 20 },
+    {
+      label: "Your work",
+      done: !!(p.employment.company && p.employment.title && p.employment.function) && p.employment.totalYears !== undefined && p.pay.fixed !== undefined,
+      href: step("work"),
+      weight: 15,
+    },
+    {
+      label: "What you want",
+      done: !!p.preferences.status && p.preferences.roles.length > 0 && p.preferences.cities.length > 0 && p.expectations.expected !== undefined,
+      href: step("goals"),
+      weight: 15,
+    },
     { label: "CV uploaded", done: !!p.cv, href: step("cv"), weight: 15 },
-    { label: "Current job", done: !!(p.employment.company && p.employment.title && p.employment.function), href: step("employment"), weight: 10 },
-    { label: "Pay and notice", done: p.pay.fixed !== undefined && (p.pay.servingNotice || p.pay.noticeDays !== undefined), href: step("pay"), weight: 10 },
-    { label: "Roles and cities", done: p.preferences.roles.length > 0 && p.preferences.cities.length > 0, href: step("preferences"), weight: 10 },
-    { label: "Expected and minimum pay", done: p.expectations.expected !== undefined && p.expectations.minimum !== undefined, href: step("expectations"), weight: 10 },
     { label: "Five or more skills", done: p.education.skills.length >= 5, href: step("education"), weight: 10 },
-    { label: "Proof of work", done: p.education.proof.some((x) => x.url.trim()), href: step("education"), weight: 15 },
+    { label: "Proof of work", done: p.education.proof.some((x) => x.url.trim()), href: step("education"), weight: 10 },
+    { label: "Education", done: !!(p.education.degree && p.education.college), href: step("education"), weight: 5 },
+    { label: "Bonus and equity", done: p.pay.hasEsops !== undefined, href: step("pay"), weight: 5 },
+    { label: "Why you’d move", done: p.expectations.reasons.length > 0, href: step("expectations"), weight: 5 },
   ]
   const total = items.reduce((n, i) => n + i.weight, 0)
   const score = Math.round((items.reduce((n, i) => n + (i.done ? i.weight : 0), 0) / total) * 100)
@@ -139,6 +150,13 @@ const functionNoun: Record<JobFunction, string> = {
   engineering: "engineering",
   "data-ml": "data and machine learning",
   "eng-management": "engineering leadership",
+  design: "design",
+  marketing: "marketing",
+  sales: "sales and business development",
+  operations: "operations and strategy",
+  finance: "finance",
+  hr: "people and HR",
+  other: "your field",
 }
 
 const yearsWord = (n?: number) => (n === undefined ? "" : n === 0 ? "under a year" : n === 1 ? "one year" : `${n} years`)

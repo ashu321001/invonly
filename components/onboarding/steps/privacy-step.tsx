@@ -1,10 +1,8 @@
 "use client"
 
 import * as React from "react"
-import { useRouter } from "next/navigation"
 import { PlusIcon } from "lucide-react"
 import { ProfileCard } from "@/components/brand/profile-card"
-import { useEmbedded } from "@/components/onboarding/embedded"
 import { Field } from "@/components/onboarding/field"
 import { StepFooter, StepIntro, StepSection } from "@/components/onboarding/step-parts"
 import { TagPicker } from "@/components/onboarding/tag-picker"
@@ -17,19 +15,14 @@ import { toRecruiterCard } from "@/lib/matching"
 import { useJoinStore } from "@/lib/store/join"
 import { privacySchema } from "@/lib/schemas/onboarding"
 import { useOnboardingStore } from "@/lib/store/onboarding"
-import { syncProfile } from "@/lib/leads/sync"
 import type { Privacy } from "@/types/profile"
 
 export function PrivacyStep() {
-  const router = useRouter()
   const data = useOnboardingStore((s) => s.privacy)
   const profile = useOnboardingStore()
   const update = useOnboardingStore((s) => s.update)
-  const submit = useOnboardingStore((s) => s.submit)
   const set = (patch: Partial<Privacy>) => update("privacy", patch)
   const { errors, onContinue } = useStepForm("privacy", privacySchema, data)
-  const [pending, setPending] = React.useState(false)
-  const embedded = useEmbedded()
   const name = useJoinStore((s) => s.account?.name) ?? ""
   const card = toRecruiterCard({ id: "me", name, profile })
 
@@ -38,21 +31,11 @@ export function PrivacyStep() {
     (c) => c && !data.blocked.some((b) => b.toLowerCase() === c.toLowerCase())
   )
 
-  function onSubmit() {
-    if (embedded) return onContinue()
-    onContinue(async () => {
-      setPending(true)
-      await new Promise((r) => setTimeout(r, 900)) // simulated submit
-      submit()
-      syncProfile("privacy", true)
-      router.push("/verify")
-    })
-  }
 
   return (
     <>
       <StepIntro step="privacy" title="You decide who sees what.">
-        <p>Last step. Here’s exactly how your profile is shown, and how to keep it from anyone.</p>
+        <p>Here’s exactly how your profile is shown, and how to keep it from anyone.</p>
       </StepIntro>
 
       <div className="grid gap-10">
@@ -138,13 +121,7 @@ export function PrivacyStep() {
         </StepSection>
       </div>
 
-      <StepFooter
-        step="privacy"
-        onContinue={onSubmit}
-        continueLabel="Submit for review"
-        variant="accent"
-        pending={pending}
-      />
+      <StepFooter step="privacy" onContinue={() => onContinue()} continueLabel="Save" />
     </>
   )
 }

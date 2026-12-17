@@ -161,7 +161,11 @@ async function destinationFor(account: Account): Promise<string> {
     if (lead.decision === "accepted") return "/home"
     if (lead.decision) return lead.decision === "waitlist" ? "/decision/waitlist" : "/decision/not-now"
     if (lead.submitted_at) return lead.verified_at ? "/review" : "/verify"
-    const next = STEPS.find((s) => !(lead.completed_steps ?? []).includes(s.id))
+    // Older profiles finished the long form; those sections cover the new screens
+    const done = new Set(lead.completed_steps ?? [])
+    if (done.has("employment")) done.add("work")
+    if (done.has("preferences")) done.add("goals")
+    const next = STEPS.find((s) => !done.has(s.id))
     return next ? stepHref(next.id) : "/verify"
   }
   if (await recruiterLeadFor(account)) return "/r/search"
@@ -311,7 +315,7 @@ export async function completeCandidateSignup(
     ],
     `/admin/candidates/${leadId}`
   )
-  return { ok: true, leadId, next: "/onboarding/cv" }
+  return { ok: true, leadId, next: "/onboarding/work" }
 }
 
 /* ---------------- Candidate work / college email ---------------- */

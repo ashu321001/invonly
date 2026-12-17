@@ -15,7 +15,7 @@ export function SiteFooter() {
           <p className="font-semibold text-fg">For candidates</p>
           <ul className="mt-3 grid gap-2 text-fg-muted">
             <li>
-              <Link href="/join/eligibility" className="hover:text-fg">Apply to join</Link>
+              <Link href="/join" className="hover:text-fg">Apply to join</Link>
             </li>
             <li>Free, always</li>
             <li>Contact locked until unlock</li>

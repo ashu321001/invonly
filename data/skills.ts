@@ -46,6 +46,13 @@ export const roleOptions: Record<JobFunction, string[]> = {
     "Director of Engineering",
     "Head of Engineering",
   ],
+  design: ["Product Designer", "Senior Product Designer", "Lead Designer", "UX Researcher", "Head of Design"],
+  marketing: ["Product Marketing Manager", "Growth Marketing Manager", "Brand Manager", "Content Lead", "Head of Marketing"],
+  sales: ["Account Executive", "Enterprise Sales Manager", "Business Development Manager", "Customer Success Manager", "Head of Sales"],
+  operations: ["Operations Manager", "Strategy and Business Operations", "Program Manager", "Supply Chain Manager", "Head of Operations"],
+  finance: ["Financial Analyst", "Finance Manager", "FP&A Manager", "Chartered Accountant", "Head of Finance"],
+  hr: ["HR Business Partner", "Talent Acquisition Lead", "People Operations Manager", "Recruiter", "Head of People"],
+  other: ["Consultant", "Analyst", "Founder’s Office", "General Manager", "Business Head"],
 }
 
 export const allRoleOptions = Array.from(new Set(Object.values(roleOptions).flat()))

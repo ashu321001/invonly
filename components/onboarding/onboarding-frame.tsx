@@ -10,8 +10,7 @@ import { Wordmark } from "@/components/brand/wordmark"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
-import { STEPS, stepFromPath, stepHref } from "@/lib/onboarding/steps"
-import { useJoinHydrated, useJoinStore } from "@/lib/store/join"
+import { isCoreStep, STEPS, stepFromPath, stepHref, VERIFY_STEP } from "@/lib/onboarding/steps"
 import { useOnboardingHydrated, useOnboardingStore } from "@/lib/store/onboarding"
 import { useAccountReady } from "@/lib/store/account"
 import { cn } from "@/lib/utils"
@@ -21,19 +20,26 @@ export function OnboardingFrame({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const accountReady = useAccountReady()
   const ready = useOnboardingHydrated() && accountReady
-  const joinReady = useJoinHydrated()
-  const answers = useJoinStore((s) => s.answers)
-  const { completed, lastSavedAt, seedFromJoin, returnTo, setReturnTo } = useOnboardingStore()
+  const { completed, lastSavedAt, returnTo, setReturnTo, submittedAt } = useOnboardingStore()
 
-  // Bring answers over from the join flow (discipline, cities), once
-  React.useEffect(() => {
-    if (ready && joinReady) seedFromJoin(answers)
-  }, [ready, joinReady, answers, seedFromJoin])
-
-  const index = stepFromPath(pathname)
+  const stepId = stepFromPath(pathname)
+  const core = stepId !== null && isCoreStep(stepId)
+  const index = core ? STEPS.findIndex((s) => s.id === stepId) : 0
   const current = STEPS[index]
+  const total = STEPS.length + 1 // the two screens, then verification
   const firstOpen = STEPS.findIndex((s) => !completed.includes(s.id))
   const reachable = (i: number) => i <= (firstOpen === -1 ? STEPS.length - 1 : firstOpen) || completed.includes(STEPS[i].id)
+  const exit = () => {
+    if (!core) {
+      setReturnTo(null)
+      if (window.history.length > 1) router.back()
+      else router.push(submittedAt ? "/review" : "/")
+      return
+    }
+    toast(returnTo ? "Saved." : "Progress saved. Pick up where you left off any time.")
+    setReturnTo(null)
+    router.push(returnTo ?? "/")
+  }
 
   return (
     <div className="flex min-h-dvh flex-1 flex-col">
@@ -55,31 +61,26 @@ export function OnboardingFrame({ children }: { children: React.ReactNode }) {
                 <CheckIcon className="size-3.5 text-sage" /> Saved
               </motion.p>
             )}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                toast(returnTo ? "Saved." : "Progress saved. Pick up where you left off any time.")
-                setReturnTo(null)
-                router.push(returnTo ?? "/")
-              }}
-            >
-              {returnTo ? "Back to profile" : "Save and exit"}
+            <Button variant="outline" size="sm" onClick={exit}>
+              {!core ? "Back" : returnTo ? "Back to profile" : "Save and exit"}
             </Button>
           </div>
         </div>
 
         {/* Phone progress */}
-        <div className="mx-auto grid w-full max-w-page gap-2.5 page-x pb-4 lg:hidden">
-          <p className="text-sm text-ink-muted tabular-nums">
-            Step {index + 1} of {STEPS.length} · <span className="text-ink">{current.title}</span>
-          </p>
-          <Progress value={((index + 1) / STEPS.length) * 100} aria-label="Onboarding progress" />
-        </div>
+        {core && (
+          <div className="mx-auto grid w-full max-w-page gap-2.5 page-x pb-4 lg:hidden">
+            <p className="text-sm text-ink-muted tabular-nums">
+              Step {index + 1} of {total} · <span className="text-ink">{current.title}</span>
+            </p>
+            <Progress value={((index + 1) / total) * 100} aria-label="Onboarding progress" />
+          </div>
+        )}
       </header>
 
-      <div className="mx-auto grid w-full max-w-page flex-1 page-x lg:grid-cols-[15rem_1fr] lg:gap-16">
+      <div className={cn("mx-auto grid w-full max-w-page flex-1 page-x", core && "lg:grid-cols-[15rem_1fr] lg:gap-16")}>
         {/* Desktop step list */}
+        {core && (
         <nav aria-label="Onboarding steps" className="hidden py-14 lg:block">
           <ol className="sticky top-10 grid gap-1">
             {STEPS.map((s, i) => {
@@ -123,10 +124,20 @@ export function OnboardingFrame({ children }: { children: React.ReactNode }) {
                 </li>
               )
             })}
+            <li>
+              <span className="flex items-center gap-3 px-2 py-2 text-[0.9375rem]">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-ink/20 text-xs text-ink-muted tabular-nums">
+                  {total}
+                </span>
+                <span className="text-ink-muted">{VERIFY_STEP.title}</span>
+              </span>
+            </li>
           </ol>
+          <p className="mt-6 px-2 text-sm leading-relaxed text-ink-muted">About 3 minutes. Everything saves as you go.</p>
         </nav>
+        )}
 
-        <main className="w-full max-w-[38rem] py-8 md:py-14" data-step-form>
+        <main className={cn("w-full max-w-[38rem] py-8 md:py-14", !core && "mx-auto")} data-step-form>
           {ready ? (
             children
           ) : (

@@ -31,7 +31,7 @@ export function SiteHeader() {
         <div className="flex items-center gap-1.5">
           <SignInButton />
           <Button asChild size="sm" className="hidden sm:inline-flex">
-            <Link href="/join/eligibility">Apply to join</Link>
+            <Link href="/join">Apply to join</Link>
           </Button>
         </div>
       </div>

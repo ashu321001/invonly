@@ -2,7 +2,7 @@
 
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
-import { STEPS, type StepId } from "@/lib/onboarding/steps"
+import { ALL_STEP_IDS, type StepId } from "@/lib/onboarding/steps"
 import type { EligibilityAnswers } from "@/types"
 import type { Profile, SectionKey } from "@/types/profile"
 import { browserStorage, usePersistHydrated } from "./hydration"
@@ -119,7 +119,7 @@ export const useOnboardingStore = create<OnboardingState>()(
           const completed = s.completed.includes(step) ? s.completed : [...s.completed, step]
           // Your current employer is blocked by default whenever you save your job
           const employer = s.employment.company.trim()
-          if (step !== "employment" || !employer) return { completed }
+          if ((step !== "employment" && step !== "work") || !employer) return { completed }
           if (s.privacy.blocked.some((b) => b.toLowerCase() === employer.toLowerCase())) return { completed }
           return { completed, privacy: { ...s.privacy, blocked: [employer, ...s.privacy.blocked] } }
         }),
@@ -127,7 +127,7 @@ export const useOnboardingStore = create<OnboardingState>()(
       loadSample: (profile, hoursAgo) =>
         set({
           ...profile,
-          completed: STEPS.map((s) => s.id),
+          completed: [...ALL_STEP_IDS],
           cvSkipped: false,
           seeded: true,
           lastSavedAt: Date.now(),
@@ -144,7 +144,9 @@ export const useOnboardingStore = create<OnboardingState>()(
               p[k] && typeof p[k] === "object" && k !== "cv" ? { ...(emptyProfile[k] as object), ...(p[k] as object) } : p[k] ?? emptyProfile[k],
             ])
           ) as Profile
-          const done = completed.filter((c): c is StepId => STEPS.some((s) => s.id === c))
+          // Older accounts saved the old step names; map what still applies
+          const mapped = completed.flatMap((c) => (c === "employment" ? ["employment", "work"] : c === "preferences" ? ["preferences", "goals"] : [c]))
+          const done = Array.from(new Set(mapped)).filter((c): c is StepId => (ALL_STEP_IDS as string[]).includes(c))
           return {
             ...sections,
             completed: done,

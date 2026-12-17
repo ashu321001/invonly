@@ -1,10 +1,11 @@
 import type { Metadata } from "next"
-import { InviteForm } from "./_components/invite-form"
+import { JoinForm } from "./_components/join-form"
 
 export const metadata: Metadata = {
-  title: "Your invite",
+  title: "Create your profile",
+  description: "Join InvOnly free. Verified recruiters find you, and your contact details stay locked until you’re unlocked.",
 }
 
 export default function JoinPage() {
-  return <InviteForm />
+  return <JoinForm />
 }

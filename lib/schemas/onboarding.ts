@@ -11,11 +11,39 @@ const lakhs = (required: string) =>
     .positive(required)
     .max(1000, "That looks too high. Enter the amount in lakhs, e.g. 48.")
 
+/** Screen 1: your work (job basics, current pay and notice) */
+export const workSchema = z.object({
+  title: z.string().trim().min(2, "Enter your job title."),
+  company: z.string().trim().min(2, "Enter your current or most recent company."),
+  function: z.string({ error: "Choose your field." }),
+  totalYears: z.number({ error: "Choose your total experience." }),
+  fixed: lakhs("Enter your current fixed pay."),
+  noticeDays: z.number({ error: "Choose your notice period." }),
+})
+
+/** Screen 2: what you want, and consent to review and search */
+export const goalsSchema = z
+  .object({
+    status: z.string({ error: "Choose where you are in your search." }),
+    roles: z.array(z.string()).min(1, "Pick at least one role.").max(3, "Up to 3 roles."),
+    cities: z.array(z.string()).min(1, "Pick at least one location.").max(5, "Pick up to 5 locations."),
+    expected: lakhs("Enter the fixed pay you’re aiming for."),
+    minimum: z.number().positive().max(1000).optional(),
+    consent: z.boolean().optional(),
+  })
+  // Checked together so every problem on the screen shows at once
+  .superRefine((v, ctx) => {
+    if (v.consent !== true)
+      ctx.addIssue({ code: "custom", path: ["consent"], message: "Needed so we can review your profile and recruiters can find you." })
+    if (v.minimum !== undefined && v.minimum > v.expected)
+      ctx.addIssue({ code: "custom", path: ["minimum"], message: "Your minimum should be at or below your target." })
+  })
+
 export const employmentSchema = z.object({
   company: z.string().trim().min(2, "Enter your current company."),
   title: z.string().trim().min(2, "Enter your job title."),
   function: z.string({ error: "Choose what you do." }),
-  startedOn: z.object({ month: z.number(), year: z.number() }, { error: "When did you start?" }),
+  startedOn: z.object({ month: z.number(), year: z.number() }).optional(),
   totalYears: z.number({ error: "Choose your total experience." }),
 })
 

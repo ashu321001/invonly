@@ -21,15 +21,11 @@ import { useJoinStore } from "@/lib/store/join"
 import { useOnboardingStore } from "@/lib/store/onboarding"
 import { useReviewStore } from "@/lib/store/review"
 import type { CompanyStage, JobFunction, SearchStatus } from "@/types/profile"
+import { functionLabels } from "@/lib/format-labels"
 import { Ring, Tile } from "./dash-parts"
 import { MemberHeading } from "./member-frame"
 
-const fnLabel: Record<JobFunction, string> = {
-  product: "Product",
-  engineering: "Engineering",
-  "data-ml": "Data and ML",
-  "eng-management": "Engineering management",
-}
+const fnLabel: Record<JobFunction, string> = functionLabels
 const statusLabel: Record<SearchStatus, string> = {
   active: "Actively looking",
   open: "Open to the right role",
@@ -43,7 +39,7 @@ const stageLabel: Record<CompanyStage, string> = {
   gcc: "India centres",
 }
 
-type Editable = Exclude<StepId, "privacy">
+type Editable = Exclude<StepId, "privacy" | "work" | "goals">
 
 const STEP_VIEW: Record<Editable, React.ComponentType> = {
   cv: CvStep,

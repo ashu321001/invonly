@@ -174,13 +174,13 @@ function Gate() {
       <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-lime/10">
         <ShieldCheckIcon aria-hidden className="size-6 text-lime" />
       </span>
-      <h1 className="mt-5 font-display text-h1">For verified recruiters.</h1>
+      <h1 className="mt-5 font-display text-h1">Early access for verified recruiters.</h1>
       <p className="mt-3 leading-relaxed text-fg-soft">
         Sign up with your company email. Once we’ve verified your company, search is free.
       </p>
       <Button asChild size="lg" className="mt-7">
         <Link href="/hire/sign-up">
-          Get verified access <ArrowRightIcon />
+          Request early access <ArrowRightIcon />
         </Link>
       </Button>
     </div>
@@ -207,9 +207,9 @@ function Pending() {
   return (
     <div className="mx-auto max-w-xl py-6">
       <p className="inline-flex items-center gap-2 rounded-full border border-warn/30 bg-warn/10 px-3 py-1 text-sm text-warn">
-        <ClockIcon aria-hidden className="size-4" /> Verification in progress
+        <ClockIcon aria-hidden className="size-4" /> You’re on the early-access list
       </p>
-      <h1 className="mt-5 font-display text-h1">We’re verifying {company?.name}.</h1>
+      <h1 className="mt-5 font-display text-h1">Thanks. We’re verifying {company?.name}.</h1>
       <p className="mt-3 leading-relaxed text-fg-soft">
         A person checks every company before it can search, usually within 24 hours. We’ll email {account?.email} the
         moment you’re in.

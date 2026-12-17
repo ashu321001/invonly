@@ -226,18 +226,20 @@ export async function recordRecruiterLead(input: RecruiterLeadInput): Promise<Re
     title: v.title || null,
     company_name: v.company.name,
     company_domain: v.company.domain.toLowerCase(),
-    company: v.company,
+    company: { ...v.company, ...(v.hiringVolume ? { hiringVolume: v.hiringVolume } : {}) },
     hires_for: v.hiresFor,
     source: v.source,
   })
   if (error) return fail("recruiter", error)
   alertTelegram(
-    "🏢 New recruiter sign-up",
+    "🏢 Recruiter early-access request",
     [
       ["Name", `${v.name}${v.title ? `, ${v.title}` : ""}`],
       ["Company", v.company.name],
       ["Work email", v.workEmail],
       ["Domain", v.company.domain],
+      ["Hires for", v.hiresFor.length ? v.hiresFor.map((f) => (functionLabels as Record<string, string>)[f] ?? f).join(", ") : null],
+      ["Next 3 months", v.hiringVolume ?? null],
     ],
     "/admin/recruiters"
   )

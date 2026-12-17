@@ -105,7 +105,8 @@ function RecruiterCard({ row, onDone }: { row: RecruiterRow; onDone: () => void 
           <a href={`https://${row.company_domain}`} target="_blank" rel="noreferrer" className="underline underline-offset-4">
             {row.company_domain}
           </a>
-          {row.hires_for.length > 0 && ` · hires ${row.hires_for.join(", ")}`} · asked{" "}
+          {row.hires_for.length > 0 && ` · hires ${row.hires_for.join(", ")}`}
+          {row.company?.hiringVolume && ` · ${row.company.hiringVolume} in 3 months`} · asked{" "}
           {new Date(row.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
         </p>
       </div>

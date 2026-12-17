@@ -204,6 +204,7 @@ export type RecruiterRow = {
   company_name: string | null
   company_domain: string | null
   hires_for: string[]
+  company: { hiringVolume?: string } | null
   status: "pending_verification" | "verified" | "rejected"
   decision_note: string | null
   created_at: string
@@ -213,7 +214,7 @@ export async function adminListRecruiters(filter: "pending" | "all"): Promise<{ 
   if (!(await requireAdmin())) return denied
   let q = getSupabase()!
     .from("recruiter_leads")
-    .select("id, name, work_email, title, company_name, company_domain, hires_for, status, decision_note, created_at")
+    .select("id, name, work_email, title, company_name, company_domain, hires_for, company, status, decision_note, created_at")
     .order("created_at", { ascending: false })
     .limit(200)
   if (filter === "pending") q = q.eq("status", "pending_verification")

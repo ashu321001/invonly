@@ -28,6 +28,7 @@ const SECTORS = [
   "Fintech", "SaaS", "Commerce", "Consumer", "Healthtech", "Edtech", "Mobility", "Insurtech", "Developer tools",
   "Gaming", "Media", "Logistics", "AI", "Services", "Other",
 ]
+const VOLUMES = ["1–2 hires", "3–5 hires", "6–15 hires", "16+ hires"]
 const SIZES = ["1–50 people", "51–200 people", "201–1,000 people", "1,001–5,000 people", "5,000+ people"]
 const stageOptions: { value: CompanyStage; label: string; description?: string }[] = [
   { value: "early", label: "Early stage", description: "Seed to Series A" },
@@ -64,7 +65,7 @@ export function RecruiterSignUp() {
   const [live, setLive] = React.useState(false)
   const [known, setKnown] = React.useState<Company | undefined>()
   const [company, setCompany] = React.useState({ name: "", website: "", sector: "", stage: "" as CompanyStage | "", size: "", registration: "" })
-  const [you, setYou] = React.useState({ name: "", title: "", hiresFor: [] as JobFunction[], agree: false })
+  const [you, setYou] = React.useState({ name: "", title: "", hiresFor: [] as JobFunction[], volume: "", agree: false })
 
   const domain = email.trim().toLowerCase().split("@")[1] ?? ""
   const index = ORDER.indexOf(step)
@@ -135,6 +136,7 @@ export function RecruiterSignUp() {
     if (!you.name.trim()) e.name = "Add your name."
     if (!you.title.trim()) e.title = "Add your title."
     if (!you.hiresFor.length) e.hiresFor = "Pick at least one."
+    if (!you.volume) e.volume = "Choose roughly how many."
     if (!you.agree) e.agree = "Please agree to the recruiter rules."
     setErrors(e)
     if (Object.keys(e).length) return
@@ -160,6 +162,7 @@ export function RecruiterSignUp() {
       title: account.title,
       hiresFor: account.hiresFor,
       company: { id: c.id, name: c.name, domain: c.domain, sector: c.sector, stage: c.stage, stageLabel: c.stageLabel, size: c.size },
+      hiringVolume: you.volume,
       source: readSource(),
     }
     if (live) {
@@ -205,10 +208,13 @@ export function RecruiterSignUp() {
                 <span className="flex size-11 items-center justify-center rounded-xl bg-lime/10">
                   <MailIcon aria-hidden className="size-5 text-lime" />
                 </span>
-                <h1 className="mt-5 font-display text-h1">Get verified access.</h1>
+                <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-lime/30 bg-lime/10 px-3 py-1 text-sm text-lime">
+                  Early access · now onboarding hiring teams
+                </p>
+                <h1 className="mt-4 font-display text-h1">Request early access.</h1>
                 <p className="mt-2 leading-relaxed text-fg-soft">
                   Start with your company email. Only verified companies can search the pool, so candidates can trust
-                  who’s looking.
+                  who’s looking. We let teams in a few at a time.
                 </p>
               </header>
               <Field label="Work email" error={errors.email}>
@@ -389,6 +395,16 @@ export function RecruiterSignUp() {
                   options={hireOptions}
                 />
               </FieldGroup>
+              <FieldGroup label="Hires in the next 3 months" error={errors.volume}>
+                <ChoiceCards
+                  type="single"
+                  layout="chips"
+                  aria-label="Hires in the next 3 months"
+                  value={you.volume}
+                  onValueChange={(v) => setYou({ ...you, volume: v as string })}
+                  options={VOLUMES.map((v) => ({ value: v, label: v }))}
+                />
+              </FieldGroup>
               <div className="grid gap-1.5">
                 <div className="flex items-start gap-3">
                   <Checkbox
@@ -408,7 +424,7 @@ export function RecruiterSignUp() {
                 {errors.agree && <p className="pl-8 text-sm text-destructive">{errors.agree}</p>}
               </div>
               <Button size="lg" onClick={() => void finish()} disabled={pending} className="w-full sm:w-fit">
-                <ShieldCheckIcon /> Submit for verification
+                <ShieldCheckIcon /> Request early access
               </Button>
             </div>
           )}

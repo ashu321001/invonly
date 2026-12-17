@@ -37,7 +37,7 @@ const proof = [
 ]
 
 const steps = [
-  { title: "Get verified", body: "Sign up with your company email. We check every company, usually within 24 hours." },
+  { title: "Request early access", body: "Apply with your company email. We verify every company by hand, usually within 24 hours." },
   { title: "Search free", body: "Filter by role, skills, experience, budget, notice and location, in India or abroad." },
   { title: "Unlock who fits", body: "One credit reveals contact details and the CV. The candidate sees that you unlocked them." },
   { title: "Track to hire", body: "Move people through your pipeline with private notes, shared with your team." },
@@ -51,6 +51,10 @@ const faqs = [
   {
     q: "What do I see before I unlock?",
     a: "The full working profile: name, role, current company, experience, skills, notice period, locations, verified badges, and the expected pay band when the candidate shows it. Email, phone and CV unlock with a credit.",
+  },
+  {
+    q: "What is early access?",
+    a: "We’re opening the pool to a small number of verified hiring teams first, so candidates get real roles and no spam. Request access, and we’ll verify your company and let you in as places open.",
   },
   {
     q: "Can I search without a plan?",
@@ -78,8 +82,8 @@ export default function HirePage() {
           <div className="relative mx-auto grid w-full max-w-page gap-12 page-x pt-14 pb-20 md:pt-20 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-16">
             <div>
               <p className="inline-flex items-center gap-2 rounded-full border border-hairline-strong bg-white/[0.03] py-1 pr-3 pl-1 text-sm text-fg-soft">
-                <span className="rounded-full bg-lime px-2 py-0.5 text-xs font-semibold text-on-lime">Recruiters</span>
-                Verified companies only
+                <span className="rounded-full bg-lime px-2 py-0.5 text-xs font-semibold text-on-lime">Early access</span>
+                Now onboarding hiring teams
               </p>
               <h1 className="mt-6 font-display text-display">
                 Verified top talent who <span className="text-lime">actually want</span> your role.
@@ -91,7 +95,7 @@ export default function HirePage() {
               <div className="mt-8 flex flex-wrap gap-3">
                 <Button asChild size="lg">
                   <Link href="/hire/sign-up">
-                    Get verified access <ArrowRightIcon />
+                    Request early access <ArrowRightIcon />
                   </Link>
                 </Button>
                 <Button asChild size="lg" variant="outline">
@@ -205,7 +209,7 @@ export default function HirePage() {
                     ))}
                   </ul>
                   <Button asChild className="mt-8" variant={p.id === "growth" ? "default" : "outline"}>
-                    <Link href="/hire/sign-up">{p.price ? "Get verified to start" : "Contact us"}</Link>
+                    <Link href="/hire/sign-up">{p.price ? "Request early access" : "Contact us"}</Link>
                   </Button>
                 </li>
               ))}
@@ -250,10 +254,10 @@ export default function HirePage() {
           <div className="panel relative overflow-hidden rounded-[28px] px-6 py-14 text-center sm:px-12">
             <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_50%_0%,rgb(200_242_92/0.14),transparent)]" />
             <h2 className="relative font-display text-h1">Meet people who want the role.</h2>
-            <p className="relative mx-auto mt-3 max-w-md text-fg-soft">Verification takes a day. Searching is free from then on.</p>
+            <p className="relative mx-auto mt-3 max-w-md text-fg-soft">We’re letting hiring teams in a few at a time. Verification takes about a day, and searching is free from then on.</p>
             <Button asChild size="lg" className="relative mt-8">
               <Link href="/hire/sign-up">
-                Get verified access <ArrowRightIcon />
+                Request early access <ArrowRightIcon />
               </Link>
             </Button>
           </div>

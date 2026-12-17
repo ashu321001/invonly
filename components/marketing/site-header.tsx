@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { BriefcaseBusinessIcon } from "lucide-react"
 import { Wordmark } from "@/components/brand/wordmark"
 import { Button } from "@/components/ui/button"
 import { SignInButton } from "./sign-in-button"
@@ -7,7 +8,6 @@ const links = [
   { href: "#how", label: "How it works" },
   { href: "#privacy", label: "Privacy" },
   { href: "#faq", label: "FAQ" },
-  { href: "/hire", label: "For recruiters" },
 ]
 
 export function SiteHeader() {
@@ -29,6 +29,14 @@ export function SiteHeader() {
           </ul>
         </nav>
         <div className="flex items-center gap-1.5">
+          <Link
+            href="/hire"
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-lime/40 bg-lime/10 px-3 text-sm font-medium text-lime transition-colors outline-none hover:border-lime/70 hover:bg-lime/15 focus-visible:ring-3 focus-visible:ring-ring/40"
+          >
+            <BriefcaseBusinessIcon aria-hidden className="size-4" />
+            <span className="sm:hidden">Recruiters</span>
+            <span className="hidden sm:inline">For recruiters</span>
+          </Link>
           <SignInButton />
           <Button asChild size="sm" className="hidden sm:inline-flex">
             <Link href="/join">Apply to join</Link>

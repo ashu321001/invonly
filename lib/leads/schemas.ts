@@ -71,6 +71,7 @@ export const recruiterLeadSchema = z.object({
     stageLabel: optionalText(60),
     size: optionalText(40),
   }),
+  hiringVolume: optionalText(40),
   source: sourceSchema,
 })
 

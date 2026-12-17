@@ -1,0 +1,393 @@
+[
+ {
+  "slug": "2026-12-18-1-offer-red-flags",
+  "template": "highlight",
+  "slides": [
+   [
+    [
+     "5 red flags",
+     104,
+     true,
+     false,
+     false,
+     0
+    ],
+    [
+     "in a job offer",
+     104,
+     true,
+     true,
+     false,
+     50
+    ],
+    [
+     "check these before",
+     50,
+     false,
+     false,
+     true,
+     0
+    ],
+    [
+     "you resign.",
+     50,
+     false,
+     false,
+     true,
+     0
+    ]
+   ],
+   [
+    [
+     "1.",
+     60,
+     true,
+     false,
+     true,
+     20
+    ],
+    [
+     "\"sign it today\"",
+     92,
+     true,
+     true,
+     false,
+     50
+    ],
+    [
+     "a good company gives you",
+     50,
+     false,
+     false,
+     false,
+     6
+    ],
+    [
+     "a few days to read it.",
+     50,
+     false,
+     false,
+     false,
+     40
+    ],
+    [
+     "ask: \"can i confirm by friday?\"",
+     50,
+     true,
+     false,
+     false,
+     0
+    ]
+   ],
+   [
+    [
+     "2.",
+     60,
+     true,
+     false,
+     true,
+     20
+    ],
+    [
+     "the CTC is",
+     92,
+     true,
+     false,
+     false,
+     0
+    ],
+    [
+     "mostly variable",
+     92,
+     true,
+     true,
+     false,
+     50
+    ],
+    [
+     "ask what's fixed, what's variable,",
+     50,
+     false,
+     false,
+     false,
+     6
+    ],
+    [
+     "and how much was paid out last year.",
+     50,
+     false,
+     false,
+     false,
+     0
+    ]
+   ],
+   [
+    [
+     "3.",
+     60,
+     true,
+     false,
+     true,
+     20
+    ],
+    [
+     "promises that aren't",
+     92,
+     true,
+     false,
+     false,
+     0
+    ],
+    [
+     "in writing",
+     92,
+     true,
+     true,
+     false,
+     50
+    ],
+    [
+     "remote days, joining bonus, title.",
+     50,
+     false,
+     false,
+     false,
+     6
+    ],
+    [
+     "not in the letter? it's not an offer.",
+     50,
+     true,
+     false,
+     false,
+     0
+    ]
+   ],
+   [
+    [
+     "4.",
+     60,
+     true,
+     false,
+     true,
+     20
+    ],
+    [
+     "nobody can explain",
+     92,
+     true,
+     false,
+     false,
+     0
+    ],
+    [
+     "the role",
+     92,
+     true,
+     true,
+     false,
+     50
+    ],
+    [
+     "three interviewers, three different",
+     50,
+     false,
+     false,
+     false,
+     6
+    ],
+    [
+     "job descriptions. ask who you report to.",
+     50,
+     false,
+     false,
+     false,
+     0
+    ]
+   ],
+   [
+    [
+     "5.",
+     60,
+     true,
+     false,
+     true,
+     20
+    ],
+    [
+     "they ask you",
+     92,
+     true,
+     false,
+     false,
+     0
+    ],
+    [
+     "to pay",
+     92,
+     true,
+     true,
+     false,
+     50
+    ],
+    [
+     "\"training fee\". \"laptop deposit\".",
+     50,
+     false,
+     false,
+     false,
+     6
+    ],
+    [
+     "walk away. every time.",
+     50,
+     true,
+     false,
+     false,
+     0
+    ]
+   ],
+   [
+    [
+     "save this for",
+     92,
+     true,
+     false,
+     false,
+     0
+    ],
+    [
+     "your next offer.",
+     92,
+     true,
+     true,
+     false,
+     50
+    ],
+    [
+     "and send it to a friend",
+     50,
+     false,
+     false,
+     false,
+     6
+    ],
+    [
+     "who's about to sign one.",
+     50,
+     false,
+     false,
+     false,
+     0
+    ]
+   ]
+  ],
+  "caption": "read this before you sign anything 👇\n\na bad offer rarely looks bad. it looks rushed.\n\n→ \"sign it today\"\n→ a CTC that's mostly variable\n→ promises nobody will put in writing\n→ a role nobody can explain\n→ any fee, for any reason\n\none of these? ask questions. the last one? walk away.\n\nsave this for your next offer. and if you want recruiters who are actually verified, apply at invonly.in (link in bio)\n\n#InvOnlyJobs #techjobs #jobsearch #jobswitch #careertips #softwareengineer #productmanager #careergrowth"
+ },
+ {
+  "slug": "2026-12-18-2-200-applications",
+  "template": "textpost",
+  "paras": [
+   "applying to 200 jobs isn't a strategy.",
+   "",
+   "it's 200 copies of the same resume going to 200 people who'll skim it.",
+   "",
+   "pick 10 companies you'd actually join. find the team. fix your resume for that role. message one human.",
+   "",
+   "less applying. more aiming."
+  ],
+  "caption": "unpopular opinion: you don't need more applications. you need fewer, better ones.\n\ntry this for a week:\n→ list 10 companies you'd say yes to\n→ rewrite your top 3 resume bullets for each role\n→ message one person on the team, not just \"HR\"\n→ follow up once, then move on\n\nsend this to a friend who's still on easy apply at 1am.\n\n(or let recruiters come to you: invonly.in, link in bio)\n\n#InvOnlyJobs #jobsearch #techjobs #careertips #jobswitch #softwareengineer #bangalorejobs #gurgaonjobs"
+ },
+ {
+  "slug": "2026-12-18-3-current-ctc",
+  "template": "reel",
+  "date_label": "18 December 2026",
+  "title": "\"what's your current CTC?\"",
+  "lines": [
+   [
+    "don't panic. don't lie either.",
+    false,
+    1.3
+   ],
+   [
+    "",
+    false,
+    0
+   ],
+   [
+    "say this:",
+    true,
+    0.8
+   ],
+   [
+    "\"happy to share. first, what's the budget for this role?\"",
+    false,
+    2.0
+   ],
+   [
+    "",
+    false,
+    0
+   ],
+   [
+    "if they push:",
+    true,
+    0.8
+   ],
+   [
+    "\"i'm at X. for this role i'm looking for Y, based on the scope.\"",
+    false,
+    2.2
+   ],
+   [
+    "",
+    false,
+    0
+   ],
+   [
+    "then stop talking.",
+    true,
+    1.4
+   ],
+   [
+    "your last salary isn't the price of your next job.",
+    false,
+    3.0
+   ]
+  ],
+  "caption": "\"what's your current CTC?\" is not a trick question. but your answer sets the price.\n\n→ ask for the budget first\n→ never lie, they can ask for payslips\n→ always say your expected number right after your current one\n→ then stay quiet and let them respond\n\nsave this for your next HR call.\n\nset your expected pay once and only show up for roles that fit it: invonly.in (link in bio)\n\n#InvOnlyJobs #salarynegotiation #interviewtips #jobswitch #techjobs #softwareengineer #productmanager #careertips"
+ },
+ {
+  "slug": "2026-12-18-4-who-can-see-you",
+  "template": "chat",
+  "cover": [
+   "job hunting",
+   "without your",
+   "boss knowing?"
+  ],
+  "cover_sub": "who can see you on InvOnly. swipe →",
+  "qa": [
+   [
+    "can my current company see me?",
+    "no. your current employer is blocked by default. you can block any other company too."
+   ],
+   [
+    "so who can see me?",
+    "only verified recruiters. and only when their search matches your role, city and pay."
+   ],
+   [
+    "will they get my phone number?",
+    "it stays locked until a verified recruiter unlocks you. no spam calls."
+   ],
+   [
+    "will i know who unlocked me?",
+    "yes. you see who, from which company, and when."
+   ]
+  ],
+  "cta": [
+   "look around, quietly.",
+   "apply in 2 minutes."
+  ],
+  "caption": "looking for a new job while you still have one? keep it quiet 🤫\n\non InvOnly:\n→ your current employer is blocked by default\n→ only verified recruiters can search\n→ your phone and email stay locked until one unlocks you\n→ you see who unlocked you, and when\n\nit's free for candidates. we review every application, and not everyone gets in.\n\n2 minutes to apply: invonly.in (link in bio)\n\n#InvOnlyJobs #techjobs #jobsearch #jobswitch #softwareengineer #productmanager #bangalorejobs #gurgaonjobs"
+ }
+]

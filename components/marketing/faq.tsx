@@ -2,6 +2,18 @@ import { PlusIcon } from "lucide-react"
 
 export const faqs = [
   {
+    q: "Who gets accepted?",
+    a: "People doing strong work in their field, judged on their role, experience, skills and proof of work. Not everyone is accepted. If it’s “not now”, we tell you why and when you can apply again.",
+  },
+  {
+    q: "How do you stop spam calls?",
+    a: "Only recruiters from verified companies can search, and your phone and email stay locked until one unlocks you. You see every company that does, and you can block or report anyone. A report gets that recruiter reviewed.",
+  },
+  {
+    q: "Which companies hire here?",
+    a: "We’re onboarding hiring teams from leading product companies, funded startups and global companies’ India centres. Every recruiter is verified before they can search.",
+  },
+  {
     q: "Is it really free?",
     a: "Yes. Members never pay, for anything. Recruiters pay a subscription to search the pool and use credits to unlock profiles, so the pool stays small and worth their time.",
   },
@@ -27,7 +39,7 @@ export const faqs = [
   },
   {
     q: "What happens after I apply?",
-    a: "We verify your work or college email, and a person on our team reviews your profile, usually within 72 hours. You’ll hear back either way, with a reason.",
+    a: "Applying takes about 2 minutes. We verify your work or college email, and a person on our team reviews your application, usually within 72 hours. You’ll hear back either way, with a reason.",
   },
 ]
 

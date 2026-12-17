@@ -168,7 +168,7 @@ function AccountForm() {
     const leadId = join.leadId ?? newLeadId()
     join.setLeadId(leadId)
     quietly(() => recordCandidateLead({ ...details, leadId }))
-    toast.success("Account created. Two quick screens and you’re done.")
+    toast.success("Account created. Two quick screens and your application is in.")
     router.push(FIRST_STEP)
   }
 
@@ -187,7 +187,7 @@ function AccountForm() {
               const done = await completeCandidateSignup(pending.email, c)
               if (!done.ok) return done.error
               useJoinStore.getState().setLeadId(done.leadId)
-              toast.success("Account created. Two quick screens and you’re done.")
+              toast.success("Account created. Two quick screens and your application is in.")
               window.location.assign(done.next)
             }}
             onResend={async () => {
@@ -208,12 +208,12 @@ function AccountForm() {
   return (
     <section>
       <Eyebrow rule tone="accent">
-        {inviter ? `Invited by ${inviter.name}` : "Free for candidates, always"}
+        {inviter ? `Invited by ${inviter.name}` : "Apply to InvOnly"}
       </Eyebrow>
-      <h1 className="mt-6 font-display text-h1">Create your profile.</h1>
+      <h1 className="mt-6 font-display text-h1">Apply in 2 minutes.</h1>
       <p className="mt-4 text-lede text-ink-soft">
-        About three minutes. Verified recruiters find you; your contact details stay locked until one unlocks you,
-        and you see every company that does.
+        Tell us about your work and what you want. A person reviews every application. If you’re a top performer,
+        you’re in. Free, always.
       </p>
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-10 grid gap-6">
@@ -322,8 +322,8 @@ function AccountForm() {
               {codeStatus.kind === "error"
                 ? codeStatus.message
                 : codeStatus.kind === "ok"
-                  ? `Invited by ${codeStatus.invite.inviter.name}. Invited profiles are reviewed first.`
-                  : "From a member’s invite. Invited profiles are reviewed first."}
+                  ? `Invited by ${codeStatus.invite.inviter.name}. Invited applications are reviewed first.`
+                  : "From a member’s invite. Invited applications are reviewed first."}
             </p>
           </div>
         ) : (
@@ -374,11 +374,11 @@ function AccountForm() {
         <Button type="submit" size="lg" className="mt-2 w-full" disabled={isSubmitting}>
           {isSubmitting ? (
             <>
-              <Loader2Icon className="animate-spin" /> Creating your account
+              <Loader2Icon className="animate-spin" /> Starting your application
             </>
           ) : (
             <>
-              Create my profile <ArrowRightIcon />
+              Apply now <ArrowRightIcon />
             </>
           )}
         </Button>

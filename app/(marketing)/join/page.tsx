@@ -2,8 +2,8 @@ import type { Metadata } from "next"
 import { JoinForm } from "./_components/join-form"
 
 export const metadata: Metadata = {
-  title: "Create your profile",
-  description: "Join InvOnly free in about three minutes. Verified recruiters find you, and your contact details stay locked until one unlocks you.",
+  title: "Apply in 2 minutes",
+  description: "Apply to InvOnly, the premium job portal for top performers. A person reviews every application. Free for candidates, with no spam calls.",
   alternates: { canonical: "/join" },
 }
 

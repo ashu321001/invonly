@@ -28,12 +28,14 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: SITE_NAME,
   title: {
-    default: "InvOnly · Get found by verified recruiters in India",
+    default: "InvOnly · The premium job portal for top performers in India",
     template: "%s · InvOnly",
   },
   description: SITE_DESCRIPTION,
   keywords: [
     "premium jobs India",
+    "premium job portal",
+    "high paying jobs India",
     "verified recruiters",
     "candidate portal",
     "get headhunted",
@@ -48,12 +50,12 @@ export const metadata: Metadata = {
     type: "website",
     siteName: SITE_NAME,
     locale: "en_IN",
-    title: "InvOnly · Get found by verified recruiters",
+    title: "InvOnly · Premium jobs, for top performers only",
     description: SITE_DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: "InvOnly · Get found by verified recruiters",
+    title: "InvOnly · Premium jobs, for top performers only",
     description: SITE_DESCRIPTION,
   },
   // Set GOOGLE_SITE_VERIFICATION in Vercel to prove ownership to Search Console

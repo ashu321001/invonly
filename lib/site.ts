@@ -4,7 +4,7 @@ export const SITE_URL = (process.env.SITE_URL || "https://invonly.in").replace(/
 export const SITE_NAME = "InvOnly"
 
 export const SITE_DESCRIPTION =
-  "The premium candidate portal for India’s top professionals. Build one verified profile, free, and get found by verified recruiters. Your email and phone stay locked until a recruiter unlocks you, and you see every company that does."
+  "Apply in 2 minutes. Top performers get found by verified recruiters from top companies, with no spam calls. Free for candidates."
 
 /** Pages that are public and worth listing for search engines. */
 export const PUBLIC_PAGES: { path: string; priority: number; changeFrequency: "weekly" | "monthly" | "yearly" }[] = [

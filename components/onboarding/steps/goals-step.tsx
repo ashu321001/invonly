@@ -132,7 +132,7 @@ export function GoalsStep() {
         />
       </div>
 
-      <StepFooter step="goals" onContinue={onSubmit} continueLabel="Submit for review" variant="accent" pending={pending} />
+      <StepFooter step="goals" onContinue={onSubmit} continueLabel="Submit application" variant="accent" pending={pending} />
     </>
   )
 }

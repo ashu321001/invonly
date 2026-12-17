@@ -1,6 +1,18 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowRightIcon, BanIcon, BellRingIcon, CheckIcon, LockIcon, ShieldCheckIcon, SparklesIcon } from "lucide-react"
+import {
+  ArrowRightIcon,
+  BadgeCheckIcon,
+  BanIcon,
+  BellRingIcon,
+  BuildingIcon,
+  CheckIcon,
+  LockIcon,
+  PhoneOffIcon,
+  RefreshCwIcon,
+  ShieldCheckIcon,
+  SparklesIcon,
+} from "lucide-react"
 import { ProfileCard } from "@/components/brand/profile-card"
 import { FadeIn, Stagger, StaggerItem } from "@/components/motion/fade-in"
 import { Faq, faqs } from "@/components/marketing/faq"
@@ -46,10 +58,33 @@ const structuredData = [
 ]
 
 const steps = [
-  { title: "Create your profile", body: "About three minutes: your work and what you want. Add your CV if you like. An invite code is optional." },
-  { title: "Verified, then reviewed by a person", body: "Confirm your work email. We review every profile, usually within 72 hours." },
-  { title: "Matched both ways", body: "You only appear in searches that fit your roles, locations, pay and notice, at companies you’d consider." },
-  { title: "See every unlock", body: "When a verified recruiter unlocks your contact details, you see who, from where, and when." },
+  { title: "Apply in 2 minutes", body: "Your work and what you want. Add your CV if you like. An invite code is optional." },
+  { title: "A person reviews you", body: "Confirm your work email, and we review your application within 72 hours. Top performers are in." },
+  { title: "Verified recruiters find you", body: "You only appear in searches that fit your roles, locations, pay and notice, at companies you’d consider." },
+  { title: "See every company", body: "When a verified recruiter unlocks your contact details, you see who, from where, and when." },
+]
+
+const pillars = [
+  {
+    icon: BadgeCheckIcon,
+    title: "Only top performers",
+    body: "A person reviews every application. Not everyone gets in, which is why recruiters take InvOnly profiles seriously.",
+  },
+  {
+    icon: RefreshCwIcon,
+    title: "Always fresh",
+    body: "We check in with members every 30 days. Anyone not looking is hidden from search, so recruiters never chase stale profiles.",
+  },
+  {
+    icon: PhoneOffIcon,
+    title: "No spam calls",
+    body: "Only verified recruiters can search. Your phone and email stay locked until one unlocks you, and one report gets them reviewed.",
+  },
+  {
+    icon: BuildingIcon,
+    title: "Real jobs, real companies",
+    body: "We’re onboarding hiring teams from top companies, and every one is verified before they can search.",
+  },
 ]
 
 function Ctas({ center = false }: { center?: boolean }) {
@@ -57,7 +92,7 @@ function Ctas({ center = false }: { center?: boolean }) {
     <div className={`flex flex-col gap-3 sm:flex-row ${center ? "sm:justify-center" : ""}`}>
       <Button asChild size="lg">
         <Link href="/join">
-          Apply to join <ArrowRightIcon />
+          Apply in 2 minutes <ArrowRightIcon />
         </Link>
       </Button>
       <Button asChild size="lg" variant="outline">
@@ -84,21 +119,20 @@ export default function LandingPage() {
             <FadeIn>
               <p className="inline-flex items-center gap-2 rounded-full border border-hairline-strong bg-white/[0.03] py-1 pr-3 pl-1 text-sm text-fg-soft">
                 <span className="rounded-full bg-lime px-2 py-0.5 text-xs font-semibold text-on-lime">Premium</span>
-                Candidate portal · verified members only
+                Job portal · membership by application
               </p>
               <h1 className="mt-6 font-display text-display">
-                The premium candidate portal for India’s{" "}
-                <span className="text-lime">top professionals</span>.
+                Premium jobs, for <span className="text-lime">top performers</span> only.
               </h1>
               <p className="mt-6 max-w-[34rem] text-lede text-fg-soft">
-                Build one verified profile. Get found by verified recruiters for roles that match your pay, location and
-                notice. Your email and phone stay locked until a recruiter unlocks you, and you see every one who does.
+                Apply in 2 minutes. If you’re among the best at what you do, you’re in, and verified recruiters from top
+                companies come to you. No spam calls. No fake recruiters. No stale profiles.
               </p>
               <div className="mt-9">
                 <Ctas />
               </div>
               <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm text-fg-muted">
-                {["Free for candidates, always", "Verified recruiters only", "Roles in India & abroad"].map((t) => (
+                {["Free for candidates, always", "Every recruiter verified", "No spam calls"].map((t) => (
                   <li key={t} className="inline-flex items-center gap-1.5">
                     <CheckIcon aria-hidden className="size-4 text-lime" /> {t}
                   </li>
@@ -111,6 +145,25 @@ export default function LandingPage() {
               <LiveActivity className="relative z-10 mt-4 lg:-ml-20 lg:w-[20rem]" />
               <p className="mt-3 text-center text-xs text-fg-muted lg:hidden">Example profile and activity</p>
             </FadeIn>
+          </div>
+        </section>
+
+        {/* Why it's different */}
+        <section id="why" className="scroll-mt-20 border-t border-hairline">
+          <div className="mx-auto w-full max-w-page page-x py-20 md:py-28">
+            <FadeIn className="max-w-2xl">
+              <p className="text-sm font-semibold text-lime">Why InvOnly is different</p>
+              <h2 className="mt-3 font-display text-h1">A high-end job portal, kept that way on purpose.</h2>
+            </FadeIn>
+            <Stagger className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {pillars.map((p) => (
+                <StaggerItem key={p.title} className="panel p-6">
+                  <p.icon aria-hidden className="size-5 text-lime" />
+                  <h3 className="mt-4 font-display text-h3">{p.title}</h3>
+                  <p className="mt-2 leading-relaxed text-fg-soft">{p.body}</p>
+                </StaggerItem>
+              ))}
+            </Stagger>
           </div>
         </section>
 
@@ -175,7 +228,7 @@ export default function LandingPage() {
           <div className="mx-auto w-full max-w-page page-x py-20 md:py-28">
             <FadeIn className="max-w-2xl">
               <p className="text-sm font-semibold text-lime">How it works</p>
-              <h2 className="mt-3 font-display text-h1">From application to inbox in four steps.</h2>
+              <h2 className="mt-3 font-display text-h1">From application to your next role.</h2>
             </FadeIn>
             <Stagger className="relative mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {steps.map((s, i) => (
@@ -232,7 +285,7 @@ export default function LandingPage() {
             <div aria-hidden className="absolute -bottom-40 left-1/2 h-80 w-[40rem] -translate-x-1/2 rounded-full bg-lime/[0.12] blur-[100px]" />
             <div className="relative">
               <h2 className="mx-auto max-w-2xl font-display text-h1">Your next role should find you.</h2>
-              <p className="mx-auto mt-4 max-w-md text-lede text-fg-soft">Three questions to start. Stop any time and pick up where you left off.</p>
+              <p className="mx-auto mt-4 max-w-md text-lede text-fg-soft">Two minutes to apply. Free, always. Your contact details stay locked until you’re unlocked.</p>
               <div className="mt-9">
                 <Ctas center />
               </div>

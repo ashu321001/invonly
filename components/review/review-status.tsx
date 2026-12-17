@@ -38,7 +38,7 @@ export function ReviewStatus() {
 
   if (!verification) {
     return (
-      <ReviewIntro eyebrow="Review" title="One step before review.">
+      <ReviewIntro eyebrow="Almost there" title="One step before we review your application.">
         <p>Confirm where you work with a quick email code, and a person will start reviewing your profile.</p>
         <Button asChild className="mt-4 w-fit">
           <Link href="/verify">
@@ -68,7 +68,7 @@ export function ReviewStatus() {
         </Link>
       )}
 
-      <ReviewIntro eyebrow="In review" title="A person is reviewing your profile.">
+      <ReviewIntro eyebrow="In review" title="Your application is in review.">
         <p>
           Not an algorithm. We read every profile, check your work and decide within {REVIEW_TARGET_HOURS} hours.
           We’ll email you the moment we do.

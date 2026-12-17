@@ -8,7 +8,7 @@ export function SiteFooter() {
         <div>
           <Wordmark size="sm" />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-fg-muted">
-            The premium candidate portal for India’s top professionals, for roles in India and abroad.
+            The premium job portal for top performers, for roles in India and abroad. Free for candidates.
           </p>
         </div>
         <div className="text-sm">

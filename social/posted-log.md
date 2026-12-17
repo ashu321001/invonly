@@ -6,3 +6,4 @@
 2026-12-18 | 12:00 | textpost | the 200-applications trap
 2026-12-18 | 16:00 | reel | how to answer "what's your current CTC?"
 2026-12-18 | 19:00 | chat | job hunting while employed: who can see you (employer blocked, contact locked)
+2026-12-17 | - | reel | app intro video: how InvOnly works (40s)

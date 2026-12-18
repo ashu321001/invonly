@@ -7,3 +7,7 @@
 2026-12-18 | 16:00 | reel | how to answer "what's your current CTC?"
 2026-12-18 | 19:00 | chat | job hunting while employed: who can see you (employer blocked, contact locked)
 2026-12-17 | - | reel | app intro video: how InvOnly works (40s)
+2026-12-19 | 08:00 | highlight | counter-offers: 4 questions before you say yes
+2026-12-19 | 12:00 | notes | signs the "recruiter" is fake
+2026-12-19 | 16:00 | reel | how to resign without drama
+2026-12-19 | 19:00 | chat | what happens after you apply (2 min, person reviews in 72h, not everyone gets in)

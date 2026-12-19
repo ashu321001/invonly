@@ -11,3 +11,7 @@
 2026-12-19 | 12:00 | notes | signs the "recruiter" is fake
 2026-12-19 | 16:00 | reel | how to resign without drama
 2026-12-19 | 19:00 | chat | what happens after you apply (2 min, person reviews in 72h, not everyone gets in)
+2026-12-20 | 08:00 | highlight | resume mistakes for 3-8 yrs experience (5 fixes)
+2026-12-20 | 12:00 | textpost | what "competitive salary" really means (ask for the band)
+2026-12-20 | 16:00 | reel | salary negotiation script: what to say when the offer is low
+2026-12-20 | 19:00 | chat | verified recruiters only (hand-verified companies, profile card, locked contact, reports)

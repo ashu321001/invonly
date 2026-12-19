@@ -1,0 +1,63 @@
+[
+ {
+  "slug": "2026-12-20-1-resume-mistakes",
+  "template": "highlight",
+  "slides": [
+   [["3-8 years in?", 92, true, false, false, 0], ["your resume is", 92, true, false, false, 0], ["too long.", 92, true, true, false, 50], ["5 fixes before you apply.", 50, false, false, true, 0]],
+   [["1.", 60, true, false, true, 20], ["cut the college", 92, true, false, false, 0], ["projects.", 92, true, true, false, 50], ["after 3 years, your work", 50, false, false, false, 6], ["is the story. not your degree.", 50, true, false, false, 0]],
+   [["2.", 60, true, false, true, 20], ["results, not", 92, true, false, false, 0], ["duties.", 92, true, true, false, 50], ["\"worked on payments\" says little.", 50, false, false, false, 6], ["say what changed because of you.", 50, true, false, false, 0]],
+   [["3.", 60, true, false, true, 20], ["two pages,", 92, true, false, false, 0], ["max.", 92, true, true, false, 50], ["a 4-page resume tells them", 50, false, false, false, 6], ["you can't pick what matters.", 50, true, false, false, 0]],
+   [["4.", 60, true, false, true, 20], ["the top third", 92, true, false, false, 0], ["does the work.", 92, true, true, false, 50], ["people skim. put your best", 50, false, false, false, 6], ["work in the first few lines.", 50, true, false, false, 0]],
+   [["5.", 60, true, false, true, 20], ["one resume per", 92, true, false, false, 0], ["role type.", 92, true, true, false, 50], ["a PM role and a tech lead role", 50, false, false, false, 6], ["shouldn't get the same file.", 50, true, false, false, 0]],
+   [["less history,", 92, true, false, false, 0], ["more proof.", 92, true, true, false, 50], ["save this before your", 50, false, false, false, 6], ["next application.", 50, false, false, false, 0]]
+  ],
+  "caption": "your resume isn't too short. it's too long. 👇\n\nafter a few years of work, fix these first:\n\n→ drop the college projects\n→ write what changed because of you, not your job description\n→ two pages, max\n→ put your best work in the top third\n→ keep a different version for each kind of role\n\nless history, more proof.\n\nsave this before your next application. and if you're good at what you do, apply at invonly.in (link in bio)\n\n#InvOnlyJobs #jobsearch #careertips #techjobs #softwareengineer #productmanager #jobswitch #careergrowth"
+ },
+ {
+  "slug": "2026-12-20-2-competitive-salary",
+  "template": "textpost",
+  "paras": [
+   "\"competitive salary\" means nothing.",
+   "",
+   "competitive with what? your current pay? the market? a budget someone set two years ago?",
+   "",
+   "ask for the band before the final round. if they won't share it, that tells you something too.",
+   "",
+   "you're allowed to ask. they'll ask you."
+  ],
+  "caption": "\"competitive salary\" is not a number.\n\nbefore you spend 4 rounds on a role, ask:\n→ what's the budgeted range for this role?\n→ is that fixed pay or including variable?\n→ is joining bonus or notice buyout on the table?\n\nrecruiters ask your expected CTC in the first call. you can ask too.\n\nsend this to a friend who's about to do round 3 without knowing the range.\n\n(on invonly.in you only show up for roles that fit your pay. link in bio)\n\n#InvOnlyJobs #salarynegotiation #jobsearch #techjobs #careertips #jobswitch #bangalorejobs #gurgaonjobs"
+ },
+ {
+  "slug": "2026-12-20-3-negotiation-script",
+  "template": "reel",
+  "date_label": "20 December 2026",
+  "title": "what to say when the offer is low",
+  "lines": [
+   ["don't say yes on the call.", true, 1.2],
+   ["", false, 0],
+   ["say this:", true, 0.8],
+   ["\"thank you, i'm excited about the role. can i take a day to go through the full offer?\"", false, 2.2],
+   ["", false, 0],
+   ["next day:", true, 0.8],
+   ["\"for this role and my experience, i was expecting closer to <number>. is there room?\"", false, 2.4],
+   ["", false, 0],
+   ["then stop talking.", true, 1.4],
+   ["let them answer first.", false, 2.6]
+  ],
+  "caption": "the offer came in low. here's the script.\n\n→ thank them, don't accept on the call\n→ ask for a day to look at the full offer\n→ come back with one clear number and \"is there room?\"\n→ then stay quiet and let them answer\n\nit's one polite question. your next raise starts from this number.\n\nsave this for offer day.\n\nwant recruiters who see your expected pay up front? apply at invonly.in (link in bio)\n\n#InvOnlyJobs #salarynegotiation #jobswitch #careertips #techjobs #softwareengineer #productmanager #careergrowth"
+ },
+ {
+  "slug": "2026-12-20-4-verified-recruiters",
+  "template": "chat",
+  "cover": ["tired of", "fake \"HR\"", "calls?"],
+  "cover_sub": "how InvOnly keeps recruiters real. swipe →",
+  "qa": [
+   ["who can search my profile?", "only verified recruiters. every company is verified by hand."],
+   ["what do they see first?", "your profile card: title, experience, skills, cities, notice. pay band only if you switch it on."],
+   ["can they just call me?", "no. your phone and email stay locked until one unlocks you. you see who did it."],
+   ["what if one spams me?", "report it. reports are reviewed, and they can cost the recruiter access."]
+  ],
+  "cta": ["want only real recruiters?", "apply in 2 minutes."],
+  "caption": "no random \"HR\" calls at 9pm. here's how.\n\n→ only verified recruiters can search, every company checked by hand\n→ they see your profile card first, not your number\n→ your phone and email stay locked until they unlock you\n→ you see who unlocked you, from where, and when\n→ one report gets them reviewed\n\nfree for candidates, always.\n\ncomment INVITE if you have questions, or apply at invonly.in (link in bio)\n\n#InvOnlyJobs #techjobs #jobsearch #jobswitch #softwareengineer #productmanager #bangalorejobs #gurgaonjobs"
+ }
+]

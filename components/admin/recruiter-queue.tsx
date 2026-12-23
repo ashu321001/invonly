@@ -3,7 +3,7 @@
 import * as React from "react"
 import { Loader2Icon } from "lucide-react"
 import { toast } from "sonner"
-import { adminDecideRecruiter, adminListRecruiters, type RecruiterRow } from "@/app/_actions/admin"
+import { adminAddCredits, adminDecideRecruiter, adminListRecruiters, type RecruiterRow } from "@/app/_actions/admin"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -80,6 +80,17 @@ export function RecruiterQueue() {
 function RecruiterCard({ row, onDone }: { row: RecruiterRow; onDone: () => void }) {
   const [note, setNote] = React.useState(row.decision_note ?? "")
   const [pending, setPending] = React.useState<"verified" | "rejected" | null>(null)
+  const [credits, setCredits] = React.useState(row.credits)
+  const [delta, setDelta] = React.useState("10")
+
+  async function grant() {
+    const n = Number(delta)
+    if (!Number.isInteger(n) || n === 0) return toast("Enter a whole number, e.g. 10 or -5.")
+    const r = await adminAddCredits({ id: row.id, delta: n, reason: "admin" }).catch(() => null)
+    if (!r || !r.ok) return toast(r ? r.error : "That didn’t save. Try again.")
+    setCredits(r.credits)
+    toast(`${n > 0 ? "Added" : "Removed"} ${Math.abs(n)} credits. Balance ${r.credits}.`)
+  }
 
   async function decide(status: "verified" | "rejected") {
     setPending(status)
@@ -112,9 +123,20 @@ function RecruiterCard({ row, onDone }: { row: RecruiterRow; onDone: () => void 
       </div>
       <div className="grid gap-2">
         <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note (required to decline)" aria-label="Note for the recruiter" />
+        {row.status === "verified" && (
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-fg-muted">
+              Credits <span className="font-semibold text-fg tabular-nums">{credits}</span>
+            </span>
+            <Input className="w-20" inputMode="numeric" value={delta} onChange={(e) => setDelta(e.target.value)} aria-label="Credits to add or remove" />
+            <Button size="sm" variant="outline" onClick={grant}>
+              Add
+            </Button>
+          </div>
+        )}
         <div className="flex gap-2">
           <Button className="flex-1" disabled={!!pending} onClick={() => decide("verified")}>
-            {pending === "verified" && <Loader2Icon className="animate-spin" />} Verify
+            {pending === "verified" && <Loader2Icon className="animate-spin" />} {row.status === "verified" ? "Re-send verified" : "Verify"}
           </Button>
           <Button variant="outline" className="flex-1" disabled={!!pending} onClick={() => decide("rejected")}>
             {pending === "rejected" && <Loader2Icon className="animate-spin" />} Decline

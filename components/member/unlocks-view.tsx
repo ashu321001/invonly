@@ -28,6 +28,7 @@ import type { SpamReport } from "@/types/recruiter"
 import { CompanyLogo, CountUp, Tile } from "./dash-parts"
 import { MemberHeading } from "./member-frame"
 import { useActivity } from "./use-activity"
+import { reportCompany } from "@/app/_actions/recruit"
 
 const reportReasons: { value: SpamReport["reason"]; label: string }[] = [
   { value: "spam", label: "Mass or copy-paste messages" },
@@ -237,6 +238,7 @@ function ReportSheet({ unlock, onClose }: { unlock: UnlockRow | null; onClose: (
       return
     }
     report({ companyId: unlock.companyId, unlockId: unlock.id, reason, note: note.trim() || undefined })
+    void reportCompany({ company: name, reason, note: note.trim() || undefined }).catch(() => {})
     if (alsoBlock && !isBlocked(name)) block(name)
     toast("Report sent. We review every one, and the recruiter never learns who sent it.")
     close()

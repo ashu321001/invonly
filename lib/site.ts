@@ -10,6 +10,7 @@ export const SITE_DESCRIPTION =
 export const PUBLIC_PAGES: { path: string; priority: number; changeFrequency: "weekly" | "monthly" | "yearly" }[] = [
   { path: "/", priority: 1, changeFrequency: "weekly" },
   { path: "/join", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/jobs", priority: 0.9, changeFrequency: "weekly" },
   { path: "/hire", priority: 0.8, changeFrequency: "monthly" },
   { path: "/privacy", priority: 0.3, changeFrequency: "yearly" },
   { path: "/terms", priority: 0.3, changeFrequency: "yearly" },

@@ -1,5 +1,6 @@
 "use server"
 
+import { updateTag } from "next/cache"
 import { z } from "zod"
 import { getSupabase } from "@/lib/supabase/server"
 import { mode, isAdminEmail } from "@/lib/server/env"
@@ -13,6 +14,8 @@ import type { Company } from "@/types/recruiter"
 import { logError } from "@/lib/server/alert"
 import { alertTelegram } from "@/lib/server/telegram"
 import type { JobFunction } from "@/types/profile"
+import { checkHuman, HUMAN_CHECK_FAILED } from "@/lib/server/turnstile"
+import { recruiterFor } from "@/lib/server/people"
 
 /**
  * Accounts and sign-in. Every function works out what it can do from the
@@ -21,6 +24,10 @@ import type { JobFunction } from "@/types/profile"
  */
 
 const emailSchema = z.email().max(200)
+const ROLE_CLASH_CANDIDATE =
+  "This email already has a candidate account. Recruiter access needs a different company email, so the two never mix."
+const ROLE_CLASH_RECRUITER =
+  "This email is set up for recruiter access. To apply as a candidate, use your personal email instead."
 const codeSchema = z.string().trim().regex(/^\d{6}$/)
 
 type Fail = { ok: false; error: string }
@@ -102,6 +109,8 @@ export async function getMe(): Promise<Me> {
   const account = await currentAccount()
   if (!account) return signedOut(m)
   const db = getSupabase()!
+  // Admins post jobs as the InvOnly team: make sure that access exists
+  if (isAdminEmail(account.email)) await recruiterFor(account)
 
   const [lead, rec] = await Promise.all([candidateLeadFor(account), recruiterLeadFor(account)])
   let profile: Record<string, unknown> | null = null
@@ -198,6 +207,14 @@ export async function deleteMyAccount(): Promise<{ ok: true; live: boolean } | F
     const del = await db.from("candidate_leads").delete().in("id", ids)
     if (del.error) return fail("We couldn’t delete your profile. Please try again, or email us.")
   }
+  // A recruiter's jobs stop taking applications before their access goes
+  const recs = await db.from("recruiter_leads").select("id").eq("account_id", account.id)
+  const recIds = (recs.data ?? []).map((r) => r.id as string)
+  if (recIds.length) {
+    const at = new Date().toISOString()
+    await db.from("jobs").update({ status: "closed", closed_at: at, updated_at: at }).in("recruiter_lead_id", recIds).eq("status", "live")
+    updateTag("jobs")
+  }
   await db.from("recruiter_leads").delete().eq("account_id", account.id)
   await db.from("auth_codes").delete().eq("email", account.email)
   await endSession()
@@ -208,11 +225,12 @@ export async function deleteMyAccount(): Promise<{ ok: true; live: boolean } | F
 
 /* ---------------- Sign-in (any account) ---------------- */
 
-export async function requestSignInCode(email: string): Promise<{ ok: true; live: boolean } | Fail> {
+export async function requestSignInCode(email: string, human?: string): Promise<{ ok: true; live: boolean } | Fail> {
   if (mode() !== "live") return { ok: true, live: false }
   const parsed = emailSchema.safeParse(email)
   if (!parsed.success) return fail("Enter a valid email address.")
   if (isDisposableEmail(parsed.data)) return fail(DISPOSABLE_MESSAGE)
+  if (!(await checkHuman(human))) return fail(HUMAN_CHECK_FAILED)
   const sent = await issueCode(parsed.data, "signin")
   return sent.ok ? { ok: true, live: true } : sent
 }
@@ -227,18 +245,22 @@ export async function confirmSignIn(email: string, code: string): Promise<{ ok: 
   const account = await accountFor(e.data)
   if (!account) return fail("Something went wrong. Please try again.")
   await startSession(account)
-  return { ok: true, next: await destinationFor(account) }
+  const next = await destinationFor(account)
+  // No application or recruiter access yet: help them start one, email filled in
+  if (next === "/join") return { ok: true, next: `/join?email=${encodeURIComponent(account.email)}&new=1` }
+  return { ok: true, next }
 }
 
 /* ---------------- Candidate sign-up ---------------- */
 
 /** Step 1: hold the details and email a code. `live: false` means use the demo flow. */
-export async function startCandidateSignup(input: SignupInput): Promise<{ ok: true; live: boolean } | Fail> {
+export async function startCandidateSignup(input: SignupInput, human?: string): Promise<{ ok: true; live: boolean } | Fail> {
   if (mode() !== "live") return { ok: true, live: false }
   const parsed = signupSchema.safeParse(input)
   if (!parsed.success) return fail("Please check your details and try again.")
   if (parsed.data.website) return { ok: true, live: true } // spam trap: pretend, send nothing
   if (isDisposableEmail(parsed.data.email)) return fail(DISPOSABLE_MESSAGE)
+  if (!(await checkHuman(human))) return fail(HUMAN_CHECK_FAILED)
   const { website: _trap, ...details } = parsed.data
   void _trap
   const sent = await issueCode(details.email, "signin", { signup: details })
@@ -249,7 +271,7 @@ export async function startCandidateSignup(input: SignupInput): Promise<{ ok: tr
 export async function completeCandidateSignup(
   email: string,
   code: string
-): Promise<{ ok: true; leadId: string; next: string } | Fail> {
+): Promise<{ ok: true; leadId: string; next: string; existing?: boolean } | Fail> {
   if (mode() !== "live") return fail("Sign-up isn’t available right now.")
   const e = emailSchema.safeParse(email)
   const c = codeSchema.safeParse(code)
@@ -258,10 +280,16 @@ export async function completeCandidateSignup(
   if (!checked.ok) return checked
   const account = await accountFor(e.data)
   if (!account) return fail("Something went wrong. Please try again.")
-  await startSession(account)
 
+  // Already applied with this email: sign them in and pick up where they left off
   const existing = await candidateLeadFor(account)
-  if (existing) return { ok: true, leadId: existing.id, next: await destinationFor(account) }
+  if (existing) {
+    await startSession(account)
+    return { ok: true, leadId: existing.id, next: await destinationFor(account), existing: true }
+  }
+  // One email, one role: a recruiter's company email can't also be a candidate
+  if (!isAdminEmail(account.email) && (await recruiterLeadFor(account))) return fail(ROLE_CLASH_RECRUITER)
+  await startSession(account)
 
   const details = signupSchema.safeParse((checked.payload as { signup?: unknown }).signup)
   if (!details.success) return fail("Your sign-up details expired. Please fill in the form again.")
@@ -381,18 +409,19 @@ export async function adminSkipVerification(): Promise<{ ok: true; kind: "work";
 
 /* ---------------- Recruiter sign-up ---------------- */
 
-export async function requestRecruiterCode(email: string): Promise<{ ok: true; live: boolean } | Fail> {
+export async function requestRecruiterCode(email: string, human?: string): Promise<{ ok: true; live: boolean } | Fail> {
   if (mode() !== "live") return { ok: true, live: false }
   const parsed = emailSchema.safeParse(email)
   if (!parsed.success) return fail("Enter a valid email address.")
   if (isDisposableEmail(parsed.data) || isPersonalDomain(parsed.data.split("@")[1]?.toLowerCase() ?? "")) {
     return fail("That’s a personal address. Use your company email, so we can verify the company.")
   }
+  if (!(await checkHuman(human))) return fail(HUMAN_CHECK_FAILED)
   const sent = await issueCode(parsed.data, "signin", { recruiter: true })
   return sent.ok ? { ok: true, live: true } : sent
 }
 
-export async function confirmRecruiterCode(email: string, code: string): Promise<{ ok: true } | Fail> {
+export async function confirmRecruiterCode(email: string, code: string): Promise<{ ok: true; existing?: boolean } | Fail> {
   if (mode() !== "live") return fail("Sign-up isn’t available right now.")
   const e = emailSchema.safeParse(email)
   const c = codeSchema.safeParse(code)
@@ -401,6 +430,11 @@ export async function confirmRecruiterCode(email: string, code: string): Promise
   if (!checked.ok) return checked
   const account = await accountFor(e.data)
   if (!account) return fail("Something went wrong. Please try again.")
+  const admin = isAdminEmail(account.email)
+  if (!admin && (await candidateLeadFor(account))) return fail(ROLE_CLASH_CANDIDATE)
   await startSession(account)
+  // Already has access (or a request in review): straight in, no second request
+  const lead = await recruiterLeadFor(account)
+  if (lead && lead.status !== "rejected") return { ok: true, existing: true }
   return { ok: true }
 }

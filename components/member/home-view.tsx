@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { ArrowUpRightIcon, CheckCircle2Icon, ChevronRightIcon, GiftIcon, SearchIcon, UnlockIcon } from "lucide-react"
+import { ArrowUpRightIcon, BriefcaseBusinessIcon, CheckCircle2Icon, ChevronRightIcon, GiftIcon, SearchIcon, UnlockIcon } from "lucide-react"
 import { toast } from "sonner"
 import { ProfileCard } from "@/components/brand/profile-card"
 import { Badge } from "@/components/ui/badge"
@@ -87,13 +87,27 @@ export function HomeView() {
           </span>
           <span className="text-sm">
             <span className="block font-semibold">{visible ? "Visible to recruiters" : "Hidden from search"}</span>
-            <span className="block text-xs text-fg-muted">{!visible ? "Turn on to be found" : real ? "Recruiter search opens soon" : `In ${reach} live ${reach === 1 ? "search" : "searches"}`}</span>
+            <span className="block text-xs text-fg-muted">{!visible ? "Turn on to be found" : real ? "Verified recruiters can find you" : `In ${reach} live ${reach === 1 ? "search" : "searches"}`}</span>
           </span>
           <Switch checked={searchable} onCheckedChange={toggleVisible} aria-label="Visible to recruiters" className="ml-auto sm:ml-2" />
         </label>
       </div>
 
       {searchable && freshness.state !== "fresh" && <PreferencesCheck freshness={freshness} />}
+
+      <Link
+        href="/matches"
+        className="panel group flex items-center gap-4 rounded-2xl border-lime/25 bg-lime/[0.03] p-5 outline-none transition-colors hover:border-lime/50 focus-visible:ring-3 focus-visible:ring-ring/30"
+      >
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-lime/10">
+          <BriefcaseBusinessIcon aria-hidden className="size-5 text-lime" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">Jobs for you</span>
+          <span className="block text-sm text-fg-muted">Roles with the pay on the page, matched to your preferences. Apply in one tap.</span>
+        </span>
+        <ChevronRightIcon aria-hidden className="size-5 text-fg-muted transition-transform group-hover:translate-x-0.5" />
+      </Link>
 
       {/* Bento */}
       <div className="grid gap-4 lg:grid-cols-3">

@@ -25,6 +25,7 @@ function candidateHref(me: Me): string {
 const nav = [
   { href: "/admin", label: "Applications" },
   { href: "/admin/recruiters", label: "Recruiters" },
+  { href: "/admin/jobs", label: "Jobs" },
   { href: "/admin/invites", label: "Invites" },
   { href: "/admin/updates", label: "Updates" },
 ]

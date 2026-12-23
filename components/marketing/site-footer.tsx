@@ -17,6 +17,9 @@ export function SiteFooter() {
             <li>
               <Link href="/join" className="hover:text-fg">Apply to join</Link>
             </li>
+            <li>
+              <Link href="/jobs" className="hover:text-fg">Browse jobs</Link>
+            </li>
             <li>Free, always</li>
             <li>Contact locked until unlock</li>
           </ul>
@@ -26,6 +29,9 @@ export function SiteFooter() {
           <ul className="mt-3 grid gap-2 text-fg-muted">
             <li>
               <Link href="/hire" className="hover:text-fg">Hire on InvOnly</Link>
+            </li>
+            <li>
+              <Link href="/r/jobs/new" className="hover:text-fg">Post a job, free</Link>
             </li>
             <li>
               <Link href="/hire/sign-up" className="hover:text-fg">Get verified access</Link>

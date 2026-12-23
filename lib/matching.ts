@@ -138,7 +138,7 @@ const overlaps = (a: string[], b: string[]) => {
  * Location fit, anywhere in India or abroad: a shared place, or remote on both
  * sides when either side is open to remote from anywhere.
  */
-function locationsFit(mine: string[], theirs: string[]) {
+export function locationsFit(mine: string[], theirs: string[]) {
   if (overlaps(mine, theirs)) return true
   const anywhere = (xs: string[]) => xs.some((x) => x.toLowerCase() === REMOTE_ANYWHERE.toLowerCase())
   return (anywhere(mine) && theirs.some(isRemote)) || (anywhere(theirs) && mine.some(isRemote))

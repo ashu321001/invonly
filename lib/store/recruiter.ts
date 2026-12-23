@@ -45,7 +45,13 @@ type RecruiterState = {
   pipeline: Record<string, PipelineEntry>
   team: TeamMember[]
   filters: RecruiterFilters
+  /** Signed in on the live site: credits, unlocks and stages come from the database */
+  live: boolean
 
+  /** Live site: take credits, unlocks and stages from the database */
+  loadLive: (data: { credits: number; unlocks: { candidateId: string; at: string; stage: PipelineStage | null; note: string; label: string | null }[] }) => void
+  /** Live site: an unlock the server just made */
+  addLiveUnlock: (candidateId: string, credits: number) => void
   signUp: (account: RecruiterAccount, company: Company) => void
   setLeadId: (leadId: string | null) => void
   /** Signed in: take the account, company and status from the database */
@@ -85,6 +91,7 @@ const initial = {
   pipeline: {},
   team: [],
   filters: defaultFilters,
+  live: false,
 }
 
 const DAY = 86_400_000
@@ -101,6 +108,34 @@ export const useRecruiterStore = create<RecruiterState>()(
       ...initial,
 
       setLeadId: (leadId) => set({ leadId }),
+      loadLive: ({ credits, unlocks }) =>
+        set((s) => ({
+          live: true,
+          credits,
+          unlocks: unlocks.map((u) => ({
+            id: `u-${u.candidateId}`,
+            candidateId: u.candidateId,
+            recruiterId: ME_RECRUITER,
+            companyId: s.company?.id ?? "",
+            at: u.at,
+            credits: UNLOCK_COST,
+          })),
+          pipeline: Object.fromEntries(
+            unlocks.map((u) => [u.candidateId, { stage: u.stage ?? "contacted", note: u.note, updatedAt: u.at }])
+          ),
+        })),
+      addLiveUnlock: (candidateId, credits) =>
+        set((s) =>
+          s.unlocks.some((u) => u.candidateId === candidateId)
+            ? { credits }
+            : {
+                credits,
+                unlocks: [
+                  { id: `u-${candidateId}`, candidateId, recruiterId: ME_RECRUITER, companyId: s.company?.id ?? "", at: new Date().toISOString(), credits: UNLOCK_COST },
+                  ...s.unlocks,
+                ],
+              }
+        ),
       loadFromServer: (data) => set(data),
       signUp: (account, company) =>
         set({

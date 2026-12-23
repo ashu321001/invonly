@@ -7,6 +7,10 @@ import { currentAccount } from "@/lib/server/auth"
 import { sendEmail } from "@/lib/server/email"
 import { logError } from "@/lib/server/alert"
 import { reviewCandidate, type AiReview } from "@/lib/server/ai"
+import { notifyRecruiterOfApplicant } from "@/lib/server/notify"
+import { updateTag } from "next/cache"
+
+const EARLY_ACCESS_CREDITS = 10
 
 /**
  * Admin console. Every function checks that the signed-in account’s email
@@ -193,6 +197,18 @@ export async function adminDecideCandidate(input: z.input<typeof decisionSchema>
           cta: { label: "Sign in", href: `${siteUrl()}/login` },
         })
   if (!sent.ok) logError("decision email", "A decision was saved but its email didn’t send.")
+
+  // Applications made while in review now reach the recruiters
+  if (decision === "accepted") {
+    const held = await db
+      .from("job_applications")
+      .select("jobs ( id, title, recruiter_lead_id, status )")
+      .eq("candidate_lead_id", id)
+      .eq("status", "applied")
+    for (const a of (held.data ?? []) as unknown as { jobs: { id: string; title: string; recruiter_lead_id: string | null; status: string } | null }[]) {
+      if (a.jobs?.status === "live") await notifyRecruiterOfApplicant(a.jobs, lead.name)
+    }
+  }
   return { ok: true, memberNo }
 }
 
@@ -205,6 +221,7 @@ export type RecruiterRow = {
   company_domain: string | null
   hires_for: string[]
   company: { hiringVolume?: string } | null
+  credits: number
   status: "pending_verification" | "verified" | "rejected"
   decision_note: string | null
   created_at: string
@@ -214,7 +231,7 @@ export async function adminListRecruiters(filter: "pending" | "all"): Promise<{ 
   if (!(await requireAdmin())) return denied
   let q = getSupabase()!
     .from("recruiter_leads")
-    .select("id, name, work_email, title, company_name, company_domain, hires_for, company, status, decision_note, created_at")
+    .select("id, name, work_email, title, company_name, company_domain, hires_for, company, credits, status, decision_note, created_at")
     .order("created_at", { ascending: false })
     .limit(200)
   if (filter === "pending") q = q.eq("status", "pending_verification")
@@ -242,9 +259,16 @@ export async function adminDecideRecruiter(input: z.input<typeof recruiterDecisi
     .from("recruiter_leads")
     .update({ status, decision_note: note || null, decided_at: at, decided_by: admin.email, updated_at: at })
     .eq("id", id)
-    .select("name, work_email, company_name")
+    .select("name, work_email, company_name, credits")
     .maybeSingle()
   if (error || !data) return { ok: false, error: error?.message ?? "Not found." }
+  // Early access: the first approval comes with free unlock credits
+  if (status === "verified") {
+    const granted = await db.from("credit_ledger").select("id", { count: "exact", head: true }).eq("recruiter_lead_id", id).eq("reason", "early-access")
+    if (!granted.error && (granted.count ?? 0) === 0) {
+      await db.rpc("add_credits", { p_recruiter: id, p_delta: EARLY_ACCESS_CREDITS, p_reason: "early-access", p_by: admin.email })
+    }
+  }
   const first = data.name.split(" ")[0]
   await sendEmail(
     data.work_email,
@@ -252,10 +276,68 @@ export async function adminDecideRecruiter(input: z.input<typeof recruiterDecisi
     status === "verified"
       ? {
           heading: `${first}, ${data.company_name} is verified.`,
-          lines: ["You can now search the pool. Every candidate you see is reviewed and wants roles like yours.", ...(note ? [note] : [])],
+          lines: [
+            "You can now post jobs for free and search the pool. Every candidate you see is reviewed and wants roles like yours.",
+            `Early access includes ${EARLY_ACCESS_CREDITS} free credits to unlock people who haven’t applied. People who apply to your jobs come with their contact details, no credit needed.`,
+            ...(note ? [note] : []),
+          ],
           cta: { label: "Start searching", href: `${siteUrl()}/login` },
         }
       : { heading: `${first}, we couldn’t verify ${data.company_name}`, lines: [note] }
   ).catch(() => {})
+  return { ok: true }
+}
+
+const creditSchema = z.object({ id: z.uuid(), delta: z.number().int().min(-1000).max(1000), reason: z.string().trim().max(120).default("admin") })
+
+export async function adminAddCredits(input: z.input<typeof creditSchema>): Promise<{ ok: true; credits: number } | Fail> {
+  const admin = await requireAdmin()
+  if (!admin) return denied
+  const p = creditSchema.safeParse(input)
+  if (!p.success || p.data.delta === 0) return { ok: false, error: "Enter a whole number of credits." }
+  const res = await getSupabase()!.rpc("add_credits", { p_recruiter: p.data.id, p_delta: p.data.delta, p_reason: p.data.reason || "admin", p_by: admin.email })
+  if (res.error || res.data === null) return { ok: false, error: res.error?.message ?? "Not found." }
+  return { ok: true, credits: res.data as number }
+}
+
+export type AdminJobRow = {
+  id: string
+  slug: string
+  title: string
+  company_name: string
+  confidential: boolean
+  status: "live" | "closed"
+  views: number
+  created_at: string
+  expires_at: string
+  posted_by: string | null
+  applicants: number
+}
+
+export async function adminListJobs(): Promise<{ ok: true; rows: AdminJobRow[] } | Fail> {
+  if (!(await requireAdmin())) return denied
+  const db = getSupabase()!
+  const { data, error } = await db
+    .from("jobs")
+    .select("id, slug, title, company_name, confidential, status, views, created_at, expires_at, posted_by, job_applications ( id )")
+    .order("created_at", { ascending: false })
+    .limit(300)
+  if (error) return { ok: false, error: error.message }
+  return {
+    ok: true,
+    rows: (data as unknown as (Omit<AdminJobRow, "applicants"> & { job_applications: { id: string }[] | null })[]).map(({ job_applications, ...r }) => ({
+      ...r,
+      applicants: job_applications?.length ?? 0,
+    })),
+  }
+}
+
+export async function adminCloseJob(id: string): Promise<{ ok: true } | Fail> {
+  if (!(await requireAdmin())) return denied
+  if (!z.uuid().safeParse(id).success) return { ok: false, error: "Not found." }
+  const at = new Date().toISOString()
+  const { error } = await getSupabase()!.from("jobs").update({ status: "closed", closed_at: at, updated_at: at }).eq("id", id)
+  if (error) return { ok: false, error: error.message }
+  updateTag("jobs")
   return { ok: true }
 }

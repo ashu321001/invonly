@@ -5,6 +5,8 @@ import { samplePool } from "@/data/pool"
 import { useJoinStore } from "@/lib/store/join"
 import { useOnboardingStore } from "@/lib/store/onboarding"
 import { useReviewStore } from "@/lib/store/review"
+import { useRecruiterStore } from "@/lib/store/recruiter"
+import { useLiveRecruiter } from "@/lib/store/recruiter-live"
 import type { CandidateRecord } from "@/types/candidate"
 
 /**
@@ -14,6 +16,13 @@ import type { CandidateRecord } from "@/types/candidate"
  * there and they disappear here.
  */
 export function usePool(now: Date): CandidateRecord[] {
+  const live = useRecruiterStore((s) => s.live)
+  const livePool = useLiveRecruiter((s) => s.pool)
+  const demo = useDemoPool(now)
+  return live ? livePool : demo
+}
+
+function useDemoPool(now: Date): CandidateRecord[] {
   const profile = useOnboardingStore()
   const account = useJoinStore((s) => s.account)
   const { decision, verification, memberNo, decidedAt } = useReviewStore()

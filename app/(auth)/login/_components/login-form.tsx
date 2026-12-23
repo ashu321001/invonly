@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { clearLocalData } from "@/lib/account/apply"
+import { Turnstile, turnstileOn } from "@/components/auth/turnstile"
 
 export function LoginForm() {
   const id = React.useId()
@@ -18,14 +19,16 @@ export function LoginForm() {
   const [error, setError] = React.useState<string>()
   const [pending, setPending] = React.useState(false)
   const [unavailable, setUnavailable] = React.useState(false)
+  const [human, setHuman] = React.useState("")
 
   async function send(e: React.FormEvent) {
     e.preventDefault()
     const value = email.trim()
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return setError("Enter a valid email address.")
+    if (turnstileOn && !human) return setError("One second: we’re checking you’re not a bot. Try again in a moment.")
     setPending(true)
     setError(undefined)
-    const res = await requestSignInCode(value)
+    const res = await requestSignInCode(value, human)
     setPending(false)
     if (!res.ok) return setError(res.error)
     if (!res.live) return setUnavailable(true)
@@ -106,6 +109,7 @@ export function LoginForm() {
             </p>
           )}
         </div>
+        <Turnstile onToken={setHuman} />
         <Button type="submit" size="lg" disabled={pending}>
           {pending ? <Loader2Icon className="animate-spin" /> : null} Email me a code {!pending && <ArrowRightIcon />}
         </Button>

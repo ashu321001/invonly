@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { useRecruiterStore } from "@/lib/store/recruiter"
+import { saveUnlockProgress } from "@/app/_actions/recruit"
 import type { PipelineStage } from "@/types/recruiter"
 
 export const stageInfo: Record<PipelineStage, { label: string; tone: string }> = {
@@ -19,8 +20,20 @@ export const STAGES = Object.keys(stageInfo) as PipelineStage[]
 /** Pipeline stage and private notes for an unlocked candidate. */
 export function PipelineControls({ candidateId }: { candidateId: string }) {
   const entry = useRecruiterStore((s) => s.pipeline[candidateId])
-  const setStage = useRecruiterStore((s) => s.setStage)
-  const setNote = useRecruiterStore((s) => s.setNote)
+  const live = useRecruiterStore((s) => s.live)
+  const setStageLocal = useRecruiterStore((s) => s.setStage)
+  const setNoteLocal = useRecruiterStore((s) => s.setNote)
+  const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
+  const setStage = (id: string, stage: PipelineStage) => {
+    setStageLocal(id, stage)
+    if (live) void saveUnlockProgress(id, { stage })
+  }
+  const setNote = (id: string, note: string) => {
+    setNoteLocal(id, note)
+    if (!live) return
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => void saveUnlockProgress(id, { note }), 700)
+  }
   const noteId = React.useId()
   const stageId = React.useId()
   return (

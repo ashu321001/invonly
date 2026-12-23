@@ -23,6 +23,8 @@ import type { Company } from "@/types/recruiter"
 import { recordRecruiterLead } from "@/app/_actions/leads"
 import { newLeadId, quietly, readSource } from "@/lib/leads/client"
 import { confirmRecruiterCode, requestRecruiterCode } from "@/app/_actions/account"
+import { Turnstile, turnstileOn } from "@/components/auth/turnstile"
+import { clearLocalData } from "@/lib/account/apply"
 
 const SECTORS = [
   "Fintech", "SaaS", "Commerce", "Consumer", "Healthtech", "Edtech", "Mobility", "Insurtech", "Developer tools",
@@ -63,6 +65,7 @@ export function RecruiterSignUp() {
   const [errors, setErrors] = React.useState<Record<string, string>>({})
   const [pending, setPending] = React.useState(false)
   const [live, setLive] = React.useState(false)
+  const [human, setHuman] = React.useState("")
   const [known, setKnown] = React.useState<Company | undefined>()
   const [company, setCompany] = React.useState({ name: "", website: "", sector: "", stage: "" as CompanyStage | "", size: "", registration: "" })
   const [you, setYou] = React.useState({ name: "", title: "", hiresFor: [] as JobFunction[], volume: "", agree: false })
@@ -91,9 +94,10 @@ export function RecruiterSignUp() {
     const value = email.trim().toLowerCase()
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return setErrors({ email: "Enter your full work email." })
     if (isPersonalDomain(domain)) return setErrors({ email: "That’s a personal address. Use your company email, so we can verify the company." })
+    if (turnstileOn && !human) return setErrors({ email: "One second: we’re checking you’re not a bot. Try again in a moment." })
     setErrors({})
     setPending(true)
-    const res = await requestRecruiterCode(value).catch(() => null)
+    const res = await requestRecruiterCode(value, human).catch(() => null)
     setPending(false)
     if (!res) return setErrors({ email: "We couldn’t reach the server. Try again." })
     if (!res.ok) return setErrors({ email: res.error })
@@ -108,6 +112,12 @@ export function RecruiterSignUp() {
       const res = await confirmRecruiterCode(email.trim().toLowerCase(), code.trim()).catch(() => null)
       setPending(false)
       if (!res || !res.ok) return setErrors({ code: res ? res.error : "We couldn’t reach the server. Try again." })
+      if (res.existing) {
+        // Already has access, or a request in review: no second request
+        clearLocalData()
+        window.location.assign("/r/search?hi=back")
+        return
+      }
     } else {
       if (code.trim() !== DEMO_OTP) return setErrors({ code: "That code doesn’t match. Check the latest email from us." })
       setPending(true)
@@ -229,6 +239,7 @@ export function RecruiterSignUp() {
                   />
                 )}
               </Field>
+              <Turnstile onToken={setHuman} />
               <Button type="submit" size="lg" disabled={pending} className="w-full sm:w-fit">
                 Send code <ArrowRightIcon />
               </Button>

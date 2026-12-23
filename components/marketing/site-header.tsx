@@ -5,9 +5,10 @@ import { Button } from "@/components/ui/button"
 import { SignInButton } from "./sign-in-button"
 
 const links = [
-  { href: "#how", label: "How it works" },
-  { href: "#privacy", label: "Privacy" },
-  { href: "#faq", label: "FAQ" },
+  { href: "/jobs", label: "Jobs" },
+  { href: "/#how", label: "How it works" },
+  { href: "/#privacy", label: "Privacy" },
+  { href: "/#faq", label: "FAQ" },
 ]
 
 export function SiteHeader() {
@@ -21,9 +22,9 @@ export function SiteHeader() {
           <ul className="flex items-center gap-1">
             {links.map((l) => (
               <li key={l.href}>
-                <a href={l.href} className="rounded-lg px-3 py-2 text-sm text-fg-muted transition-colors hover:bg-white/[0.05] hover:text-fg">
+                <Link href={l.href} className="rounded-lg px-3 py-2 text-sm text-fg-muted transition-colors hover:bg-white/[0.05] hover:text-fg">
                   {l.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>

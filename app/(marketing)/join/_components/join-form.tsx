@@ -22,6 +22,8 @@ import { recordCandidateLead } from "@/app/_actions/leads"
 import { completeCandidateSignup, startCandidateSignup } from "@/app/_actions/account"
 import { checkInviteCode } from "@/app/_actions/invites"
 import { CodeForm } from "@/components/auth/code-form"
+import { Turnstile, turnstileOn } from "@/components/auth/turnstile"
+import { clearLocalData } from "@/lib/account/apply"
 import type { SignupInput } from "@/lib/leads/schemas"
 import { newLeadId, quietly, readSource } from "@/lib/leads/client"
 import type { Invite } from "@/types"
@@ -67,6 +69,16 @@ function AccountForm() {
   const demo = useAccountStore((s) => s.me?.mode === "demo")
   const [pending, setPending] = React.useState<SignupInput | null>(null)
   const [serverError, setServerError] = React.useState<string>()
+  const [human, setHuman] = React.useState("")
+  // Sent here from sign-in with an email that has no application yet
+  const fromSignIn = React.useSyncExternalStore(
+    noop,
+    () => {
+      const q = new URLSearchParams(window.location.search)
+      return q.get("new") === "1" ? (q.get("email") ?? "") : ""
+    },
+    () => ""
+  )
   const ids = {
     name: React.useId(),
     email: React.useId(),
@@ -132,7 +144,7 @@ function AccountForm() {
     mode: "onTouched",
     defaultValues: {
       name: account?.name ?? "",
-      email: account?.email ?? "",
+      email: account?.email ?? (typeof window === "undefined" ? "" : (new URLSearchParams(window.location.search).get("email") ?? "")),
       phone: account?.phone ?? "",
     },
   })
@@ -159,7 +171,8 @@ function AccountForm() {
     }
 
     // With sign-in on, we email a code first and create the account once it’s confirmed
-    const started = await startCandidateSignup(details)
+    if (turnstileOn && !human) return setServerError("One second: we’re checking you’re not a bot. Try again in a moment.")
+    const started = await startCandidateSignup(details, human)
     if (!started.ok) return setServerError(started.error)
     saveAccount({ name: values.name, email: values.email, phone: values.phone })
     if (started.live) return setPending(details)
@@ -186,6 +199,12 @@ function AccountForm() {
             onVerify={async (c) => {
               const done = await completeCandidateSignup(pending.email, c)
               if (!done.ok) return done.error
+              if (done.existing) {
+                // Already applied: drop what was typed here and load their saved application
+                clearLocalData()
+                window.location.assign(`${done.next}?hi=back`)
+                return
+              }
               useJoinStore.getState().setLeadId(done.leadId)
               toast.success("Account created. Two quick screens and your application is in.")
               window.location.assign(done.next)
@@ -211,6 +230,12 @@ function AccountForm() {
         {inviter ? `Invited by ${inviter.name}` : "Apply to InvOnly"}
       </Eyebrow>
       <h1 className="mt-6 font-display text-h1">Apply in 2 minutes.</h1>
+      {fromSignIn && (
+        <p role="status" className="mt-4 rounded-input border border-hairline-strong bg-white/[0.03] px-4 py-3 text-sm text-fg-soft">
+          We couldn’t find an application for <span className="font-medium text-fg">{fromSignIn}</span>. Apply below;
+          it takes 2 minutes.
+        </p>
+      )}
       <p className="mt-4 text-lede text-ink-soft">
         Tell us about your work and what you want. A person reviews every application. If you’re a top performer,
         you’re in. Free, always.
@@ -366,6 +391,7 @@ function AccountForm() {
           )}
         </div>
 
+        <Turnstile onToken={setHuman} />
         {serverError && (
           <p role="alert" className="text-sm text-destructive">
             {serverError}

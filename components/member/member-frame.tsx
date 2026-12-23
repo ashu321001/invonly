@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { ArrowRightIcon, FileTextIcon, GiftIcon, IdCardIcon, LayoutGridIcon, SettingsIcon, UserIcon, UsersIcon } from "lucide-react"
+import { ArrowRightIcon, BriefcaseBusinessIcon, FileTextIcon, SendIcon, GiftIcon, IdCardIcon, LayoutGridIcon, SettingsIcon, UserIcon, UsersIcon } from "lucide-react"
 import { Avatar } from "@/components/brand/profile-card"
 import { Wordmark } from "@/components/brand/wordmark"
 import { PreviewControls } from "@/components/review/preview-controls"
@@ -23,9 +23,11 @@ import { cn } from "@/lib/utils"
 
 const nav = [
   { href: "/home", label: "Overview", short: "Home", icon: LayoutGridIcon },
+  { href: "/matches", label: "Jobs for you", short: "Jobs", icon: BriefcaseBusinessIcon },
+  { href: "/applications", label: "Applications", short: "Applied", icon: SendIcon, desktopOnly: true },
   { href: "/unlocks", label: "Recruiters", short: "Recruiters", icon: UsersIcon },
   { href: "/profile", label: "My profile", short: "Profile", icon: UserIcon },
-  { href: "/card", label: "Recruiter view", short: "Card", icon: IdCardIcon },
+  { href: "/card", label: "Recruiter view", short: "Card", icon: IdCardIcon, desktopOnly: true },
   { href: "/cv-report", label: "CV report", short: "CV", icon: FileTextIcon, desktopOnly: true },
   { href: "/invite", label: "Invite friends", short: "Invite", icon: GiftIcon, desktopOnly: true },
   { href: "/settings/privacy", label: "Privacy & settings", short: "Settings", icon: SettingsIcon, desktopOnly: true },
@@ -45,7 +47,10 @@ export function MemberFrame({ children }: { children: React.ReactNode }) {
   const name = useJoinStore((s) => s.account?.name)?.trim() || "Member"
   const searchable = useOnboardingStore((s) => s.searchable)
   const ready = hydrated && now !== null
+  const hasAccount = useJoinStore((s) => Boolean(s.account))
   const isMember = decision === "accepted"
+  // Jobs and applications are open to anyone who applied, members or still in review
+  const openPage = hasAccount && ["/matches", "/applications"].some((p) => pathname.startsWith(p))
   const show = isMember && ready
   // Back in the member area: any half-finished "edit from profile" is over
   const setReturnTo = useOnboardingStore((s) => s.setReturnTo)
@@ -132,7 +137,7 @@ export function MemberFrame({ children }: { children: React.ReactNode }) {
                 <Skeleton className="h-32 rounded-2xl" />
               </div>
             </div>
-          ) : isMember ? (
+          ) : isMember || openPage ? (
             <NowContext value={now}>{children}</NowContext>
           ) : (
             <ReviewIntro eyebrow="Members only" title="This part is for members.">

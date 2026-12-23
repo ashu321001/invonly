@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation"
 import {
   ArrowRightIcon,
   BookmarkIcon,
+  BriefcaseBusinessIcon,
   BuildingIcon,
   ClockIcon,
   CoinsIcon,
@@ -24,15 +25,17 @@ import { useRecruiterHydrated, useRecruiterStore } from "@/lib/store/recruiter"
 import { useReviewHydrated } from "@/lib/store/review"
 import { useNow } from "@/lib/use-now"
 import { cn } from "@/lib/utils"
-import { useAccountReady } from "@/lib/store/account"
+import { useAccountReady, useAccountStore } from "@/lib/store/account"
+import { useLiveRecruiter } from "@/lib/store/recruiter-live"
 import { RecruiterPreview } from "./recruiter-preview"
 
 const nav = [
+  { href: "/r/jobs", label: "Jobs", icon: BriefcaseBusinessIcon },
   { href: "/r/search", label: "Search", icon: SearchIcon },
-  { href: "/r/saved", label: "Saved searches", short: "Saved", icon: BookmarkIcon },
-  { href: "/r/unlocked", label: "Unlocked", icon: KanbanSquareIcon },
-  { href: "/r/billing", label: "Credits & plan", short: "Credits", icon: CoinsIcon },
-  { href: "/r/team", label: "Team", icon: UsersIcon, desktopOnly: true },
+  { href: "/r/unlocked", label: "Candidates", icon: KanbanSquareIcon },
+  { href: "/r/saved", label: "Saved searches", short: "Saved", icon: BookmarkIcon, desktopOnly: true },
+  { href: "/r/billing", label: "Credits", icon: CoinsIcon },
+  { href: "/r/team", label: "Team", icon: UsersIcon, desktopOnly: true, demoOnly: true },
   { href: "/r/settings", label: "Company", icon: BuildingIcon, desktopOnly: true },
 ] as const
 
@@ -43,7 +46,14 @@ export function RecruiterFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const hydrated = [useRecruiterHydrated(), useOnboardingHydrated(), useJoinHydrated(), useReviewHydrated(), useAccountReady()].every(Boolean)
   const now = useNow(60_000)
-  const { account, company, verification, credits, plan } = useRecruiterStore()
+  const { account, company, verification, credits, plan, live } = useRecruiterStore()
+  const me = useAccountStore((s) => s.me)
+  const loadLive = useLiveRecruiter((s) => s.load)
+  const liveSite = me?.mode === "live" && me.recruiter?.status === "verified"
+  React.useEffect(() => {
+    if (liveSite) void loadLive()
+  }, [liveSite, loadLive])
+  const navItems = nav.filter((n) => !(live && "demoOnly" in n))
   const ready = hydrated && now !== null
   const show = ready && verification === "verified"
   const active = (href: string) => pathname === href || pathname.startsWith(`${href}/`) || (href === "/r/search" && pathname.startsWith("/r/candidates"))
@@ -56,7 +66,7 @@ export function RecruiterFrame({ children }: { children: React.ReactNode }) {
     >
       <CoinsIcon aria-hidden className="size-4 text-lime" />
       <span className="font-semibold tabular-nums">{credits}</span>
-      <span className="text-fg-muted">{plan ? "credits" : "· no plan"}</span>
+      <span className="text-fg-muted">{plan || live ? "credits" : "· no plan"}</span>
     </Link>
   )
 
@@ -70,7 +80,7 @@ export function RecruiterFrame({ children }: { children: React.ReactNode }) {
           </Link>
           <nav aria-label="Recruiter" className="mt-8 flex-1">
             <ul className="grid gap-0.5">
-              {nav.map(({ href, label, icon: Icon }) => (
+              {navItems.map(({ href, label, icon: Icon }) => (
                 <li key={href}>
                   <Link
                     href={href}
@@ -137,7 +147,7 @@ export function RecruiterFrame({ children }: { children: React.ReactNode }) {
           className="fixed inset-x-3 bottom-3 z-30 rounded-2xl border border-hairline-strong bg-elevated/85 pb-[env(safe-area-inset-bottom)] shadow-float backdrop-blur-xl lg:hidden"
         >
           <ul className="grid grid-cols-4">
-            {nav
+            {navItems
               .filter((n) => !("desktopOnly" in n))
               .map((n) => {
                 const Icon = n.icon

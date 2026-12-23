@@ -8,6 +8,8 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { creditPacks, formatRupees, planById, plans } from "@/data/plans"
 import { formatDate } from "@/lib/format"
 import { useRecruiterStore } from "@/lib/store/recruiter"
+import { Textarea } from "@/components/ui/textarea"
+import { requestCredits } from "@/app/_actions/recruit"
 import { cn } from "@/lib/utils"
 import type { Plan } from "@/types/recruiter"
 
@@ -16,6 +18,60 @@ const kindLabel = { grant: "Monthly credits", purchase: "Credit pack", unlock: "
 type Checkout = { kind: "plan"; plan: Plan } | { kind: "pack"; credits: number; price: number }
 
 export function BillingView() {
+  const live = useRecruiterStore((s) => s.live)
+  return live ? <LiveCredits /> : <DemoBilling />
+}
+
+function LiveCredits() {
+  const { credits, unlocks } = useRecruiterStore()
+  const [note, setNote] = React.useState("")
+  const [sent, setSent] = React.useState(false)
+  const [busy, setBusy] = React.useState(false)
+  async function ask() {
+    setBusy(true)
+    const res = await requestCredits(note)
+    setBusy(false)
+    if (!res.ok) return toast(res.error)
+    setSent(true)
+    toast("Request sent. We’ll top up your credits shortly.")
+  }
+  return (
+    <div className="grid max-w-3xl gap-8">
+      <header>
+        <p className="text-sm font-semibold text-lime">Credits</p>
+        <h1 className="mt-2 font-display text-h1">Free during early access.</h1>
+        <p className="mt-2 max-w-prose text-fg-soft">
+          Posting jobs is free, and people who apply come with their contact details. Credits are only for unlocking people
+          you find in search: 1 credit per person, and unlocking the same person again is free.
+        </p>
+      </header>
+      <section className="panel grid gap-6 rounded-[22px] p-6 sm:grid-cols-2">
+        <div>
+          <p className="text-sm text-fg-muted">Balance</p>
+          <p className="mt-1 flex items-center gap-2 font-display text-[2.5rem] leading-none tracking-[-0.04em] tabular-nums">
+            <CoinsIcon aria-hidden className="size-7 text-lime" /> {credits}
+          </p>
+          <p className="mt-1 text-sm text-fg-muted">credits</p>
+        </div>
+        <div>
+          <p className="text-sm text-fg-muted">Unlocked so far</p>
+          <p className="mt-1 font-display text-[2.5rem] leading-none tracking-[-0.04em] tabular-nums">{unlocks.length}</p>
+          <p className="mt-1 text-sm text-fg-muted">{unlocks.length === 1 ? "person" : "people"}</p>
+        </div>
+      </section>
+      <section className="panel grid gap-3 rounded-[22px] p-6" aria-labelledby="more-h">
+        <h2 id="more-h" className="font-display text-h3">Need more credits?</h2>
+        <p className="text-sm text-fg-soft">Tell us roughly how many people you’re hiring. Paid packs come later; early-access companies get a head start.</p>
+        <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={500} placeholder="e.g. Hiring 4 backend engineers this quarter" aria-label="What you’re hiring for" />
+        <Button className="w-fit" disabled={busy || sent} onClick={ask}>
+          {sent ? <><CheckIcon /> Request sent</> : "Request more credits"}
+        </Button>
+      </section>
+    </div>
+  )
+}
+
+function DemoBilling() {
   const { plan, credits, transactions, choosePlan, buyCredits, unlocks } = useRecruiterStore()
   const [checkout, setCheckout] = React.useState<Checkout | null>(null)
   const [paying, setPaying] = React.useState(false)

@@ -26,6 +26,8 @@ import { functionLabels, stageLabels, statusLabels } from "@/lib/format-labels"
 import { badgeLabels, matchCandidate, toRecruiterCard } from "@/lib/matching"
 import { defaultFilters, filtersToSearch, whyTheyFit } from "@/lib/recruiter"
 import { ME_RECRUITER, useRecruiterStore } from "@/lib/store/recruiter"
+import { useLiveRecruiter } from "@/lib/store/recruiter-live"
+import { candidateCvLink, unlockLive } from "@/app/_actions/recruit"
 import { cn } from "@/lib/utils"
 import { PipelineControls } from "./pipeline-controls"
 import { useRecruiterNow } from "./recruiter-frame"
@@ -35,8 +37,10 @@ export function CandidateView() {
   const { id } = useParams<{ id: string }>()
   const now = useRecruiterNow()
   const pool = usePool(now)
-  const { company, filters, unlocks, credits, plan, view, unlock } = useRecruiterStore()
+  const { company, filters, unlocks, credits, plan, view, unlock, live, addLiveUnlock } = useRecruiterStore()
+  const { applied, setContact, status: liveStatus } = useLiveRecruiter()
   const [confirming, setConfirming] = React.useState(false)
+  const [busy, setBusy] = React.useState(false)
   const record = pool.find((c) => c.id === id)
 
   // Hidden if the candidate paused search, let preferences lapse, or blocked this company
@@ -47,6 +51,10 @@ export function CandidateView() {
   React.useEffect(() => {
     if (visible) view(id)
   }, [visible, id, view])
+
+  if (live && liveStatus !== "ready" && !record) {
+    return <p className="py-10 text-center text-fg-muted" aria-busy="true">Loading profile…</p>
+  }
 
   if (!record || !visible) {
     return (
@@ -64,11 +72,26 @@ export function CandidateView() {
 
   const p = record.profile
   const card = toRecruiterCard({ id: record.id, name: record.name, profile: p, verification: record.verification })
-  const done = unlocks.find((u) => u.candidateId === record.id)
+  const didApply = live && applied.includes(record.id)
+  const done = unlocks.find((u) => u.candidateId === record.id) ?? (didApply ? { at: "", candidateId: record.id } : undefined)
   const why = whyTheyFit(record, filters, company!)
   const proof = p.education.proof.filter((x) => x.url.trim())
 
-  function doUnlock() {
+  async function doUnlock() {
+    if (live) {
+      if (busy) return
+      setBusy(true)
+      const res = await unlockLive(record!.id, "Search")
+      setBusy(false)
+      if (!res.ok) {
+        toast(res.reason === "no-credits" ? "You’re out of credits. Request more from the Credits page." : res.error)
+        return
+      }
+      setContact(record!.id, res.contact)
+      addLiveUnlock(record!.id, res.credits)
+      toast(res.charged ? `${record!.name} unlocked. They’ll see that ${company?.name} did.` : "Already unlocked. No credit used.")
+      return
+    }
     const r = unlock(record!.id)
     if (!r.ok) {
       toast(r.reason === "no-plan" ? "Choose a plan to unlock contact details." : "You’re out of credits. Buy a pack to keep unlocking.")
@@ -190,7 +213,7 @@ export function CandidateView() {
           {done ? (
             <section className="panel rounded-[22px] border-positive/30 p-5" aria-labelledby="contact-h">
               <p className="inline-flex items-center gap-1.5 text-sm font-medium text-positive">
-                <UnlockIcon aria-hidden className="size-4" /> Unlocked {formatDate(done.at)}
+                <UnlockIcon aria-hidden className="size-4" /> {done.at ? `Unlocked ${formatDate(done.at)}` : "Applied to your job"}
               </p>
               <h2 id="contact-h" className="mt-3 font-display text-xl tracking-[-0.03em]">
                 Contact
@@ -199,7 +222,16 @@ export function CandidateView() {
                 <Contact icon={MailIcon} label="Email" value={record.contact.email} href={`mailto:${record.contact.email}`} />
                 <Contact icon={PhoneIcon} label="Phone" value={record.contact.phone} href={`tel:${record.contact.phone.replace(/\s/g, "")}`} />
               </ul>
-              <Button variant="outline" className="mt-3 w-full" onClick={() => toast(`Preview: ${p.cv?.name ?? "the CV"} would download here.`)}>
+              <Button
+                variant="outline"
+                className="mt-3 w-full"
+                onClick={async () => {
+                  if (!live) return toast(`Preview: ${p.cv?.name ?? "the CV"} would download here.`)
+                  const res = await candidateCvLink(record.id)
+                  if (res.ok) window.open(res.url, "_blank", "noopener")
+                  else toast(res.error)
+                }}
+              >
                 <FileDownIcon /> Download CV
               </Button>
               <p className="mt-3 text-xs leading-relaxed text-fg-muted">
@@ -218,9 +250,9 @@ export function CandidateView() {
               <p className="mt-3 text-sm leading-relaxed text-fg-muted">
                 Unlock to get email, phone and CV. {record.name.split(" ")[0]} will see that {company?.name} unlocked them.
               </p>
-              {plan ? (
+              {plan || live ? (
                 <>
-                  <Button size="lg" className="mt-4 w-full" onClick={() => (credits < UNLOCK_COST ? doUnlock() : setConfirming(true))}>
+                  <Button size="lg" className="mt-4 w-full" disabled={busy} onClick={() => (credits < UNLOCK_COST ? doUnlock() : setConfirming(true))}>
                     <UnlockIcon /> Unlock for {UNLOCK_COST} credit
                   </Button>
                   <p className="mt-2 text-center text-xs text-fg-muted">
@@ -229,7 +261,7 @@ export function CandidateView() {
                       <>
                         {" · "}
                         <Link href="/r/billing" className="text-lime underline underline-offset-4">
-                          Buy credits
+                          {live ? "Get credits" : "Buy credits"}
                         </Link>
                       </>
                     )}
@@ -245,7 +277,7 @@ export function CandidateView() {
               )}
             </section>
           )}
-          {done && <PipelineControls candidateId={record.id} />}
+          {done && done.at && <PipelineControls candidateId={record.id} />}
         </aside>
       </div>
 

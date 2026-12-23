@@ -7,6 +7,7 @@ import { Avatar } from "@/components/brand/profile-card"
 import { Button } from "@/components/ui/button"
 import { formatAgo } from "@/lib/format"
 import { useRecruiterStore } from "@/lib/store/recruiter"
+import { saveUnlockProgress } from "@/app/_actions/recruit"
 import { cn } from "@/lib/utils"
 import type { PipelineStage } from "@/types/recruiter"
 import { STAGES, stageInfo } from "./pipeline-controls"
@@ -16,7 +17,11 @@ import { usePool } from "./use-pool"
 export function UnlockedView() {
   const now = useRecruiterNow()
   const pool = usePool(now)
-  const { unlocks, pipeline, setStage } = useRecruiterStore()
+  const { unlocks, pipeline, setStage: setStageLocal, live } = useRecruiterStore()
+  const setStage = (id: string, stage: PipelineStage) => {
+    setStageLocal(id, stage)
+    if (live) void saveUnlockProgress(id, { stage })
+  }
   const [filter, setFilter] = React.useState<PipelineStage | "all">("all")
 
   const rows = unlocks
